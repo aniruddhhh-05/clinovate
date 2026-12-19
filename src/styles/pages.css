@@ -1,0 +1,96 @@
+/* ===== Parts shared by the internal pages (About, Reports, ...) =====
+   pg-* classes: pills, headings, feature cards, glow / dark panels, chips, search, buttons, the platform orbit.
+   Nav, footer, icons and reveal-on-scroll come from the site's global styles. */
+
+@property --abAng { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+@keyframes abAngle { to { --abAng:360deg; } }
+.pg-pill { display:block; font-size:12px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#A9552F; }
+.pg-pill-dark { color:#E9B872; }
+/* emphasis: one solid copper word in the page's H1 only; elsewhere the word reads as part of the heading */
+.pg-accent { color:inherit; }
+.pg-h1 .pg-accent { color:#A9552F; }
+.pg-hero { padding-top:96px; padding-bottom:40px; }
+@media (min-width:1024px) { .pg-hero { padding-top:110px; } }
+.pg-h1 { font-size:clamp(40px,calc(4.6 * var(--vw)),58px); line-height:1.1; font-weight:700; letter-spacing:-.02em; color:#1E1C1A; }
+.pg-h2 { font-size:clamp(32px,calc(3.4 * var(--vw)),44px); line-height:1.12; font-weight:700; letter-spacing:-.02em; color:#1E1C1A; }
+.pg-lead { font-size:18px; line-height:1.7; color:#4A4642; }
+.pg-feat { position:relative; display:flex; gap:16px; align-items:flex-start; border-radius:20px; padding:22px; background:rgba(255,255,255,.88); box-shadow: inset 0 0 0 1px #E6DFD5, 0 24px 50px -36px rgba(143,70,39,.45); transition: transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .5s; }
+.pg-feat:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px rgba(212,148,62,.6), 0 34px 70px -40px rgba(143,70,39,.55); }
+.pg-feat-ic { display:flex; height:46px; width:46px; flex-shrink:0; align-items:center; justify-content:center; border-radius:999px; color:#fff; background: conic-gradient(from 210deg,#BC643D,#D4943E,#BC643D); box-shadow: 0 0 0 5px rgba(212,148,62,.14); }
+/* Dark highlight cards (About and Careers heroes): slate/gold panel, gold icon. After .pg-feat:hover so the gold edge stays on hover. */
+.pg-feats-dark .pg-feat { padding:26px; background: var(--dark-surface); box-shadow: inset 0 0 0 1.5px rgba(212,148,62,.4), 0 30px 60px -40px rgba(42,36,33,.7); }
+.pg-feats-dark .pg-feat .text-ink { color:#fff; font-size:18px; }
+.pg-feats-dark .pg-feat .text-ink-muted { color:rgba(255,255,255,.7); }
+.pg-feats-dark .pg-feat-ic { background: linear-gradient(135deg,#E9B872,#D4943E); color:#413833; box-shadow:none; }
+.pg-glow { position:relative; border-radius:28px; border:1.5px solid transparent;
+  background: linear-gradient(160deg,#FFFFFF 0%,#FFFBF7 60%,#FCF3EB 100%) padding-box, conic-gradient(from var(--abAng), #BC643D, #D4943E, #F6E7DE, #F8EEDC, #BC643D) border-box;
+  box-shadow: 0 50px 100px -60px rgba(143,70,39,.55); }
+.pg-dark { position:relative; overflow:hidden; border-radius:32px; color:rgba(255,255,255,.75); background: var(--dark-surface); box-shadow: 0 60px 120px -60px rgba(42,36,33,.75); }
+.pg-dark::before { content:""; position:absolute; inset:0; background-image: radial-gradient(rgba(212,148,62,.22) 1.1px, transparent 1.3px); background-size:22px 22px; -webkit-mask-image: radial-gradient(60% 70% at 100% 100%, #000, transparent); mask-image: radial-gradient(60% 70% at 100% 100%, #000, transparent); pointer-events:none; }
+.pg-dark > * { position:relative; }
+.pg-empty { border-radius:20px; padding:40px 24px; text-align:center; color:#6E6862; box-shadow: inset 0 0 0 1px #E6DFD5; background:rgba(255,255,255,.7); }
+/* hero orbit: six platforms around a hub (decorative, src/components/PlatformOrbit.astro) */
+.pg-orbit { width:100%; max-width:440px; overflow:visible; }
+.pg-ring { fill:none; stroke:rgba(212,148,62,.5); stroke-width:1.2; stroke-dasharray:2 7; stroke-linecap:round; }
+.pg-ring2 { fill:none; stroke:rgba(212,148,62,.2); stroke-width:1; }
+.pg-spoke { stroke:rgba(212,148,62,.25); stroke-width:1; }
+.pg-node { fill:#fff; stroke:rgba(212,148,62,.6); stroke-width:1.2; }
+.pg-logo { color:#1E1C1A; }
+.pg-hub { fill:#BC643D; } .pg-hubring { fill:none; stroke:#D4943E; stroke-width:1.3; transform-origin:180px 180px; }
+.pg-hub-t { font-size:15px; font-weight:800; fill:#fff; font-family:inherit; } .pg-hub-s { font-size:7.5px; font-weight:700; letter-spacing:.3em; fill:#F8EEDC; font-family:inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  .pg-spin { transform-origin:180px 180px; animation: pgSpin 80s linear infinite; }
+  .pg-up { transform-box: fill-box; transform-origin:center; animation: pgSpin 80s linear infinite reverse; }
+  .pg-hubring { animation: pgHub 2.8s ease-out infinite; }
+}
+@keyframes pgSpin { to { transform: rotate(360deg); } }
+@keyframes pgHub { from { transform:scale(.85); opacity:.7; } to { transform:scale(1.4); opacity:0; } }
+
+.pg-card { border-radius:24px; background:#fff; box-shadow: inset 0 0 0 1px #E6DFD5, 0 30px 60px -48px rgba(143,70,39,.45); }
+.pg-chip { display:inline-flex; cursor:pointer; align-items:center; gap:6px; border-radius:999px; border:1px solid #E6DFD5; background:#fff; padding:7px 14px; font-size:13px; font-weight:600; color:#4A4642; transition: border-color .25s, background .25s, color .25s, box-shadow .25s; }
+.pg-chip:hover { border-color:rgba(212,148,62,.7); color:#1E1C1A; }
+.pg-chip:focus-visible { outline:2px solid #D4943E; outline-offset:2px; }
+.pg-chip.is-on, .pg-chip[aria-pressed="true"], .pg-chip[aria-selected="true"] { border-color:#BC643D; background:linear-gradient(135deg,#8F4627,#A9552F); color:#fff; box-shadow: 0 10px 22px -14px rgba(169,85,47,.9); }
+.pg-search { display:flex; align-items:center; gap:10px; border-radius:14px; background:#fff; padding:12px 16px; box-shadow: inset 0 0 0 1px #E6DFD5; transition: box-shadow .25s; }
+.pg-search:focus-within { box-shadow: inset 0 0 0 1.5px #BC643D, 0 0 0 4px rgba(188,100,61,.1); }
+.pg-search input { flex:1; min-width:0; border:0; outline:none; background:transparent; font-size:14.5px; color:#1E1C1A; }
+.pg-search input::placeholder { color:#5E5852; opacity:1; }
+.pg-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:12px; padding:13px 20px; font-size:14px; font-weight:700; color:#fff; background: linear-gradient(135deg,#8F4627,#A9552F); box-shadow: 0 16px 32px -18px rgba(169,85,47,.85); transition: transform .25s, box-shadow .25s; }
+.pg-btn:hover { transform:translateY(-1px); box-shadow: 0 22px 40px -18px rgba(169,85,47,.95); }
+.pg-btn-ghost { display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:12px; padding:12px 18px; font-size:14px; font-weight:700; color:#1E1C1A; background:#fff; box-shadow: inset 0 0 0 1px #E6DFD5; transition: box-shadow .25s, color .25s; }
+.pg-btn-ghost:hover { box-shadow: inset 0 0 0 1.5px #BC643D; color:#A9552F; }
+.pg-btn:focus-visible, .pg-btn-ghost:focus-visible { outline:2px solid #D4943E; outline-offset:3px; }
+.pg-label { font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#8A6326; }
+@keyframes pgDash { to { stroke-dashoffset:-16; } }
+@keyframes pgBlink { 50% { opacity:.25; } }
+
+/* ===== Dec 17: page heroes fill the first screen (About, Reports, Daily Insights, Careers, Contact) =====
+   .pg-hero-fill on the hero section: one screen tall below the 72px nav on every device. The copy + art row
+   (.pg-hero-row) takes the spare height with both centred in it; the dark highlights sit at the foot. The art
+   (.pg-hero-art) grows with the screen height, sized so the hero still fits one screen on short laptops; tablets
+   show it under the copy. Phones were already taller than one screen. A page can tune the art's height budget
+   with --hk (desktop), --hk-md (tablet) and --hk-pt (large tablet held upright). */
+.pg-hero.pg-hero-fill { display:flex; flex-direction:column; min-height:calc(calc(100 * var(--vh)) - 72px); min-height:calc(calc(100 * var(--svh)) - 72px); padding-top:48px; padding-bottom:32px; }
+@media (min-width:1024px) { .pg-hero.pg-hero-fill { padding-top:56px; } }
+/* the highlights sit clear of the screen's bottom edge (and the chat button) on tablets and desktops: --hero-lift is the
+   extra room under them, and the art gives up the same height so the hero still fits one screen */
+@media (min-width:768px) { section.pg-hero.pg-hero-fill { --hero-lift:clamp(16px, calc(calc(8 * var(--vh)) - 32px), 64px); padding-bottom:calc(32px + var(--hero-lift)); } }
+.pg-hero-fill > .max-w-container { flex:1; display:flex; flex-direction:column; width:100%; }
+.pg-hero-fill .pg-hero-row { flex:1; align-content:center; }
+.pg-hero-fill .pg-feats-dark { margin-top:40px; }
+.pg-hero-fill .pg-hero-art > * { max-width:none; }
+@media (min-width:768px) and (max-width:1023px) {   /* tablets: art under the copy, slightly tighter gaps so the highlights stay above the fold */
+  .pg-hero-fill .pg-hero-row { row-gap:32px; }
+  .pg-hero-fill .pg-feats-dark { margin-top:32px; }
+  .pg-hero-fill .pg-hero-art > * { width:min(100%, 440px, max(280px, calc(calc(100 * var(--svh)) - var(--hk-md, 760px) - var(--hero-lift, 0px)))); }
+}
+@media (min-width:1024px) { .pg-hero-fill .pg-hero-art > * { width:min(100%, 700px, max(300px, calc(calc(100 * var(--svh)) - var(--hk, 400px) - var(--hero-lift, 0px)))); } }
+@media (min-width:1024px) and (orientation:portrait) {   /* large tablets held upright: stack like the smaller tablets, with a larger art */
+  .pg-hero-fill .pg-hero-row { grid-template-columns:minmax(0,1fr); }
+  .pg-hero-fill .pg-hero-art > * { width:min(100%, 620px, max(300px, calc(calc(100 * var(--svh)) - var(--hk-pt, 780px) - var(--hero-lift, 0px)))); }
+}
+/* tall desktop screens (1080p and up): larger headline and intro to match the larger art */
+@media (min-width:1280px) and (min-height:960px) {
+  .pg-hero-fill .pg-h1 { font-size:clamp(58px, calc(3.8 * var(--vw)), 72px); }
+  .pg-hero-fill .pg-lead { font-size:20px; }
+}

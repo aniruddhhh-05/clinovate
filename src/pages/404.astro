@@ -1,0 +1,17 @@
+---
+// "Page not found" page. Static hosts (Vercel, Netlify, Cloudflare Pages) serve dist/404.html automatically for unknown URLs.
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Page not found · Aripa Connect" description="The page you were looking for could not be found." noindex>
+  <section id="not-found" class="relative overflow-hidden">
+    <div class="relative mx-auto flex min-h-[calc(100*var(--vh)-72px)] supports-[height:1svh]:min-h-[calc(100*var(--svh)-72px)] max-w-container flex-col items-start justify-center px-6 py-28 lg:px-10 xl:px-14 2xl:px-16">
+      <p class="mb-5 text-xs font-bold uppercase tracking-[0.16em] text-copper-cta">Error 404</p>
+      <h1 class="max-w-2xl text-[40px] font-bold leading-[1.1] tracking-[-0.02em] text-ink sm:text-5xl">We couldn't find that page.</h1>
+      <p class="mt-6 max-w-xl text-lg leading-relaxed">The link may be out of date, or the page may have moved. Head back to the homepage, or tell us what you were looking for.</p>
+      <div class="mt-10 flex flex-wrap items-center gap-4">
+        <a href="/" class="inline-flex items-center gap-2 rounded-lg bg-copper-cta px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-copper-hover">Back to homepage <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a href="/#contact" class="inline-flex min-h-[24px] items-center text-sm font-semibold text-ink underline decoration-line underline-offset-4 transition-colors hover:text-copper-cta hover:decoration-copper">Contact us</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

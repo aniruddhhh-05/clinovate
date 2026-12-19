@@ -1,0 +1,38 @@
+/* ===== Skeleton loading (every page) =====
+   While a page is getting ready (fonts, first-screen pictures, scripts) <main> is held back (html.sk-wait, set in <head>)
+   and .sk, a layer drawn by scripts/skeleton.js from the page's own layout, stands in for it:
+     .sk-t  a bar per line of text        .sk-c  a pill per button / field
+     .sk-m  a block per picture           .sk-s  an outline per card
+   One light band sweeps across the whole layer (it is the page colour, so it only shows on the shapes), instead of
+   every shape animating on its own. html.sk-out: the hand-over, the layer fades out as <main> fades in.
+   Timing, the ?skeleton review switch and the opt-out are described in the script. Without JS none of this applies. */
+html.sk-wait main { opacity:0; }
+/* entrance animations start when the content appears, not behind the skeleton */
+html.sk-wait main *, html.sk-wait main *::before, html.sk-wait main *::after { animation-play-state:paused !important; }
+
+.sk { --sk-bar:#E6DDD2; --sk-block:#ECE4DA; --sk-edge:#E9E1D6;
+  position:absolute; left:0; width:100%; z-index:40; overflow:hidden; pointer-events:none;
+  /* drawn at once, seen a moment later: the delay is how a page that is ready almost immediately skips the skeleton
+     (FADE_IN in the script is this delay plus the start of the fade) */
+  opacity:0; transition:opacity .2s ease-out .12s; }
+.sk.is-on { opacity:1; }
+.sk i { position:absolute; display:block; }
+.sk .sk-t, .sk .sk-c { background:var(--sk-bar); }
+.sk .sk-m { background:var(--sk-block); }
+.sk .sk-s { background:rgba(255,255,255,.6); box-shadow:inset 0 0 0 1px var(--sk-edge); }
+.sk::after { content:""; position:absolute; inset:0 -40%; transform:translate3d(-70%,0,0);
+  background:linear-gradient(100deg, rgba(250,248,245,0) 38%, rgba(250,248,245,.8) 50%, rgba(250,248,245,0) 62%); }
+html.sk-out .sk { opacity:0; transition:opacity .28s ease-out; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sk.is-on::after { animation:skSweep 1.8s cubic-bezier(.45,0,.3,1) infinite; }
+  html.sk-out main { animation:skMain .42s cubic-bezier(.16,1,.3,1) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk { transition:opacity 0s linear .2s; }
+  html.sk-out .sk { transition:none; }
+}
+@keyframes skSweep { 0% { transform:translate3d(-70%,0,0); } 72%, 100% { transform:translate3d(70%,0,0); } }
+@keyframes skMain { from { opacity:0; } to { opacity:1; } }
+
+@media print { html.sk-wait main { opacity:1; } .sk { display:none; } }

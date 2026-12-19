@@ -1,0 +1,92 @@
+---
+// Page shell: <head> meta, fonts, global CSS, icon sprite, nav, footer and all page scripts.
+import '../styles/fonts.css';
+import '../styles/global.css';
+import Icons from '../components/Icons.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import CookieBanner from '../components/CookieBanner.astro';
+import AripaChatbot from '../components/AripaChatbot.astro';
+import '../styles/chatbot.css';
+import '../styles/skeleton.css';
+// Skeleton loading: this script is inlined after </main> (it has to run before the deferred page scripts).
+import skeletonJs from '../scripts/skeleton.js?raw';
+
+// Per-page overrides; the homepage uses the defaults.
+// preloadItalic: the page's first screen uses Fraunces italic (the homepage hero's "Faster and Smarter")
+// bare: a full-screen page of its own (the login split screen): no site nav, footer or chat button; the cookie banner stays
+interface Props { title?: string; description?: string; noindex?: boolean; preloadItalic?: boolean; bare?: boolean }
+const {
+  title = 'Aripa Connect — Life Sciences Intelligence, from Molecule to Market',
+  description = 'Aripa Connect turns regulatory, clinical, patent, pricing, HTA, supply chain and commercial data into six biopharma intelligence apps, with every answer linked to its source.',
+  noindex = false,
+  preloadItalic = false,
+  bare = false,
+} = Astro.props;
+// Absolute URLs need the live domain (SITE_URL, see astro.config.mjs); without it these tags are skipped.
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
+const ogImage = Astro.site ? new URL('/og-image.png', Astro.site).href : null;
+---
+<html lang="en" class="scroll-smooth">
+<head>
+  <script is:inline>document.documentElement.classList.add("js","hx-assemble","hx-explore","hm-render","hm-magnet","hm-morph","sx-a","pl-b","ab-s5")</script>
+  <!-- Large screens: the layout is designed at 1920px wide. Above that, the whole page is scaled up proportionally (CSS zoom),
+       so a 2560px or 3200px monitor shows the same composition as Full HD instead of a narrow 1440px strip with small text.
+       Below 1920px nothing changes: the normal responsive layout applies. Runs before first paint; no zoom without JS. -->
+  <script is:inline>(function(){var d=document.documentElement,REF=1920,last=0;window.__uiZoom=1;function fit(){var w=d.clientWidth||innerWidth,z=w>REF?Math.round(w/REF*1000)/1000:1;if(z!==last){last=z;d.style.zoom=z===1?'':z;d.style.setProperty('--ui-zoom',z);window.__uiZoom=z;}}fit();addEventListener('resize',fit);})();</script>
+  <!-- Skeleton loading: holds <main> back (html.sk-wait) until the page is ready. scripts/skeleton.js, inlined after </main>,
+       draws the skeleton and releases the page; this part only arms it, and releases the page by itself after 5 s if that
+       script never runs. window.__sk.then(fn) runs fn when the content appears. Nothing is held back without JS. -->
+  <script is:inline>(function(){var d=document.documentElement,s=window.__sk={done:false,q:[],then:function(f){if(s.done)f();else s.q.push(f)}};d.classList.add('sk-wait');s.fs=setTimeout(function(){s.done=true;d.classList.remove('sk-wait');s.q.splice(0).forEach(function(f){try{f()}catch(e){}})},5000)})();</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  {noindex && <meta name="robots" content="noindex" />}
+  {canonical && <link rel="canonical" href={canonical} />}
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Aripa Connect" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  {canonical && <meta property="og:url" content={canonical} />}
+  {ogImage && <meta property="og:image" content={ogImage} />}
+  {ogImage && <meta property="og:image:width" content="1200" />}
+  {ogImage && <meta property="og:image:height" content="630" />}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#4C4540" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+
+  <!-- Typography: Fraunces for page and section headings (h1, h2); Plus Jakarta Sans for UI and body.
+       Served from this site (styles/fonts.css, public/fonts). The files the first screen uses are fetched straight
+       away, in parallel with the CSS; text shows in the fallback font until they arrive (font-display: swap). -->
+  <link rel="preload" href="/fonts/plus-jakarta-sans-v12-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/fraunces-v40-latin.woff2" as="font" type="font/woff2" crossorigin />
+  {preloadItalic && <link rel="preload" href="/fonts/fraunces-v40-italic-latin.woff2" as="font" type="font/woff2" crossorigin />}
+</head>
+
+<body class="bg-canvas font-sans text-ink-body">
+  <Icons />
+  {!bare && <Nav />}
+  <slot name="rail" />
+  <main><slot /></main>
+  <script is:inline set:html={skeletonJs}></script>
+  {!bare && <Footer />}
+  {!bare && <AripaChatbot />}
+  <CookieBanner />
+
+  <script>
+    import '../scripts/mobile-menu.js';
+    import '../scripts/nav-float.js';
+    import '../scripts/nav-current.js';
+    import '../scripts/section-transitions.js';
+    import '../scripts/section-handoff.js';
+    import '../scripts/motion.js';
+    import '../scripts/contact-form.js';
+    import '../scripts/contact-flow.js';
+    import '../scripts/contact-reach.js';
+    import '../scripts/footer-globe.js';
+    import '../scripts/chatbot.js';
+    import '../scripts/offscreen-pause.js';
+  </script>
+</body>
+</html>

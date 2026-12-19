@@ -1,0 +1,113 @@
+/* ===== Site header (src/components/Nav.astro, behaviour: scripts/nav-float.js) =====
+   Top of page: full-width dark bar with Login. Scrolled: the bar gets a little shorter, gains a shadow, and Login turns
+   into "Request a Demo" (see the Dec 17 block at the end). */
+header.site-nav { box-shadow:none; transition: padding .35s cubic-bezier(.2,.7,.2,1); }
+.nav-shell { background:rgba(88,75,67,.97); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  box-shadow: inset 0 -1px 0 rgba(212,148,62,.22), 0 10px 30px -24px rgba(30,28,26,.6);
+  transition: border-radius .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s, max-width .35s; }
+.nav-shell nav { transition: height .35s cubic-bezier(.2,.7,.2,1); }
+/* Floating state stays flush with the top edge and runs the full width (review, Dec 3): no gap above, no side insets. */
+header.site-nav.is-float .nav-shell { box-shadow: inset 0 -1px 0 rgba(212,148,62,.35), 0 18px 40px -18px rgba(30,28,26,.65); }
+header.site-nav.is-float .nav-shell nav { height:62px; }
+
+/* Login: the bar's one button, in both states */
+.nav-login { display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; border-radius:10px; font-size:14px; font-weight:700; line-height:1; transition: background .25s, border-color .25s, color .25s, box-shadow .25s; }
+.nav-login { padding:10px 18px; color:#fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
+.nav-login:hover { box-shadow: inset 0 0 0 1.5px #D4943E; color:#E9B872; }
+.nav-login:focus-visible { outline:2px solid #E9B872; outline-offset:3px; }
+@media (max-width:420px) { .nav-login { padding:9px 12px; font-size:13px; } }
+@media (prefers-reduced-motion: reduce) { header.site-nav, .nav-shell, .nav-shell nav { transition:none; } }
+
+/* ===== Review (Dec 4) ===== */
+/* Login is a real CTA: gold fill, icon, soft glow */
+.nav-login { gap:8px; padding:11px 20px; color:#413833; background:linear-gradient(135deg,#E9B872,#D4943E 60%,#C98536); box-shadow: 0 10px 24px -12px rgba(212,148,62,.9), inset 0 1px 0 rgba(255,255,255,.45); }
+.nav-login:hover { color:#1E1C1A; background:linear-gradient(135deg,#F0C788,#DDA04A 60%,#D08E3E); box-shadow: 0 14px 28px -12px rgba(212,148,62,1), inset 0 1px 0 rgba(255,255,255,.5); }
+.nav-login svg { width:16px; height:16px; }
+/* subtle curve on the bar's bottom corners (matches the footer's top corners) */
+.nav-shell { border-radius:0 0 16px 16px; }
+@media (max-width:1023px) { .nav-shell { border-radius:0 0 12px 12px; } }
+
+/* ===== Login v2 (Dec 4): thin gold gradient border on the dark bar; on hover gold sweeps in and the arrow nudges ===== */
+.nav-login { position:relative; isolation:isolate; overflow:hidden; gap:8px; padding:10px 16px 10px 20px; border:1.5px solid transparent; border-radius:999px;
+  color:#fff; font-weight:700; letter-spacing:.01em;
+  background: linear-gradient(#584B43,#584B43) padding-box, linear-gradient(135deg,#F0C788,#D4943E 50%,#BC643D) border-box;
+  box-shadow: 0 8px 20px -14px rgba(212,148,62,.9); transition: color .35s, box-shadow .35s; }
+.nav-login::before { content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; background: linear-gradient(135deg,#F0C788,#D4943E 60%,#C98536);
+  transform:scaleX(0); transform-origin:left; transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+.nav-login svg { width:15px; height:15px; color:#E9B872; transition: transform .35s cubic-bezier(.2,.7,.2,1), color .35s; }
+.nav-login:hover { color:#2A2421; background: linear-gradient(#584B43,#584B43) padding-box, linear-gradient(135deg,#F0C788,#D4943E 50%,#BC643D) border-box; box-shadow: 0 12px 26px -12px rgba(212,148,62,.95); }
+.nav-login:hover::before { transform:scaleX(1); }
+.nav-login:hover svg { color:#2A2421; transform:translateX(3px); }
+@media (prefers-reduced-motion: reduce) { .nav-login, .nav-login::before, .nav-login svg { transition:none; } }
+
+/* ===== Login v3 (Dec 4): a light travels round the pill's edge; the arrow lives in a gold badge that floods the button on hover ===== */
+@property --lgA { syntax:"<angle>"; inherits:false; initial-value:0deg; }
+.nav-login { gap:12px; padding:5px 5px 5px 20px; border:1.5px solid transparent; border-radius:999px; color:#fff; font-weight:700; letter-spacing:.01em; overflow:hidden; isolation:isolate;
+  background: linear-gradient(#584B43,#584B43) padding-box,
+              conic-gradient(from var(--lgA), rgba(240,199,136,.28) 0 62%, #F0C788 76%, #FFF6E6 82%, #F0C788 88%, rgba(240,199,136,.28) 100%) border-box;
+  box-shadow: 0 10px 22px -16px rgba(212,148,62,.9); transition: color .4s .05s, box-shadow .35s; }
+.nav-login:hover { color:#2A2421; box-shadow: 0 14px 28px -14px rgba(212,148,62,1);
+  background: linear-gradient(#584B43,#584B43) padding-box,
+              conic-gradient(from var(--lgA), rgba(240,199,136,.28) 0 62%, #F0C788 76%, #FFF6E6 82%, #F0C788 88%, rgba(240,199,136,.28) 100%) border-box; }
+/* the flood: a gold disc sitting under the badge grows to cover the pill */
+.nav-login::before { content:""; position:absolute; z-index:-1; right:5px; top:50%; left:auto; bottom:auto; inset-inline-start:auto; width:30px; height:30px; margin-top:-15px; border-radius:50%;
+  background: linear-gradient(135deg,#F0C788,#D4943E 60%,#C98536); transform:scale(1); transform-origin:center; transition: transform .55s cubic-bezier(.2,.7,.2,1); }
+.nav-login:hover::before { transform:scale(8); }
+.nav-login-ic { position:relative; display:grid; place-items:center; width:30px; height:30px; border-radius:50%; transition: background .35s .1s; }
+.nav-login .nav-login-ic svg, .nav-login:hover .nav-login-ic svg { width:15px; height:15px; color:#2A2421; transform:none; transition: transform .45s cubic-bezier(.2,.7,.2,1), color .3s; }
+.nav-login:hover .nav-login-ic { background:#2A2421; }
+.nav-login:hover .nav-login-ic svg { color:#F0C788; transform:rotate(-45deg); }
+@media (prefers-reduced-motion: no-preference) { .nav-login { animation: lgSpin 5s linear infinite; } @keyframes lgSpin { to { --lgA:360deg; } } }
+@media (max-width:420px) { .nav-login { padding:4px 4px 4px 14px; gap:8px; } .nav-login-ic, .nav-login::before { width:26px; height:26px; } .nav-login::before { margin-top:-13px; right:4px; } }
+@media (prefers-reduced-motion: reduce) { .nav-login::before, .nav-login-ic, .nav-login-ic svg { transition:none; } }
+
+/* ===== Login v4 (Dec 4): highlighted — solid gold pill, dark arrow badge, a shine crossing it and a soft pulsing halo ===== */
+.nav-login, .nav-login:hover { gap:12px; padding:5px 5px 5px 22px; border:0; border-radius:999px; color:#2A2421; font-weight:800; font-size:14.5px; letter-spacing:.01em; overflow:visible; isolation:isolate;
+  background: linear-gradient(135deg,#F6D49A 0%,#E9B872 30%,#D4943E 70%,#C98536 100%); animation:none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 0 rgba(143,70,39,.25), 0 10px 24px -8px rgba(212,148,62,.75);
+  transition: transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s, filter .3s; }
+.nav-login:hover { transform:translateY(-2px); filter:brightness(1.06); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(143,70,39,.25), 0 16px 30px -8px rgba(212,148,62,.95); }
+.nav-login:active { transform:translateY(0); }
+/* shine: clipped to the pill by its own rounded box */
+.nav-login::before, .nav-login:hover::before { content:""; position:absolute; z-index:0; inset:0; right:0; top:0; width:auto; height:auto; margin:0; border-radius:inherit; pointer-events:none; transform:none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.7) 50%, transparent 62%) no-repeat; background-size:250% 100%; background-position:130% 0; transition:none; }
+/* halo */
+.nav-login::after { content:""; position:absolute; z-index:-1; inset:-5px; border-radius:inherit; pointer-events:none; box-shadow: 0 0 0 1.5px rgba(240,199,136,.55); opacity:.0; }
+.nav-login > span { position:relative; z-index:1; }
+.nav-login-ic, .nav-login:hover .nav-login-ic { position:relative; z-index:1; width:32px; height:32px; background: radial-gradient(circle at 35% 30%, #5E4E43, #2A2421); box-shadow: inset 0 0 0 1px rgba(240,199,136,.5), 0 4px 10px -4px rgba(42,36,33,.8); }
+.nav-login .nav-login-ic svg, .nav-login:hover .nav-login-ic svg { color:#F0C788; }
+.nav-login:hover .nav-login-ic svg { transform:rotate(-45deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .nav-login::before { animation: lgShine 4.5s ease-in-out infinite; }
+  .nav-login::after { animation: lgHalo 2.8s ease-out infinite; }
+  @keyframes lgShine { 0%, 60% { background-position:130% 0; } 100% { background-position:-30% 0; } }
+  @keyframes lgHalo { 0% { opacity:.9; transform:scale(.96); } 70%, 100% { opacity:0; transform:scale(1.12, 1.3); } }
+}
+@media (max-width:420px) { .nav-login, .nav-login:hover { padding:4px 4px 4px 14px; gap:8px; font-size:13px; } .nav-login-ic, .nav-login:hover .nav-login-ic { width:26px; height:26px; } }
+/* no arrow badge: even padding around the label */
+.nav-login, .nav-login:hover { padding:12px 26px; }
+@media (max-width:420px) { .nav-login, .nav-login:hover { padding:10px 18px; } }
+
+/* ===== Dec 17: scrolling swaps the button — Login at the top, "Request a Demo" once the bar floats =====
+   Both links sit in .nav-cta, right-aligned on top of each other; the hidden one is taken out of the flow (so the
+   bar only makes room for the one showing) and out of the tab order (visibility). */
+.nav-cta { position:relative; display:flex; justify-content:flex-end; align-items:center; }
+.nav-cta > .nav-login { transition: opacity .3s ease, visibility .3s, transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .3s, filter .3s; }
+header.site-nav:not(.is-float) .nav-cta-demo,
+header.site-nav.is-float .nav-cta-login { position:absolute; right:0; top:0; bottom:0; height:max-content; margin:auto 0; opacity:0; visibility:hidden; pointer-events:none; }
+header.site-nav:not(.is-float) .nav-cta-demo { transform:translateY(10px); }
+header.site-nav.is-float .nav-cta-login { transform:translateY(-10px); }
+/* Clinovate (no Login for now): "Request a Demo" is the bar's only button, shown at the top too from 480px up; on smaller
+   phones it still waits for the scrolled bar, where the ARP mark leaves it room (Nav.astro) */
+@media (min-width:480px) { header.site-nav:not(.is-float) .nav-cta-solo { position:static; opacity:1; visibility:visible; pointer-events:auto; transform:none; } }
+/* phones under 480px: the full logo plus "Request a Demo" doesn't fit, so the scrolled bar shows the ARP mark */
+.nav-brand { position:relative; display:flex; align-items:center; }
+.nav-mark { display:none; }
+@media (max-width:479.98px) {
+  .nav-mark { display:block; height:30px; width:auto; }
+  header.site-nav:not(.is-float) .nav-mark,
+  header.site-nav.is-float .nav-word { position:absolute; left:0; top:0; bottom:0; margin:auto 0; opacity:0; visibility:hidden; }
+  .nav-brand > img { transition: opacity .3s ease, visibility .3s; }
+  .nav-cta-demo, .nav-cta-demo:hover { padding:10px 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .nav-cta > .nav-login, .nav-brand > img { transition:none; } }

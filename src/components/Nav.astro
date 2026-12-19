@@ -1,0 +1,52 @@
+---
+// Site header. Two states (scripts/nav-float.js):
+//  - at the top of the page: full-width bar;
+//  - once scrolled: a slightly shorter full-width bar with a shadow.
+// On the main site the bar's button is Login at the top and "Request a Demo" once scrolled. The Clinovate site has no Login
+// for now, so its bar has only "Request a Demo" (.nav-cta-solo, nav.css): always shown on tablets and desktops; on phones
+// under 480px it appears once scrolled, where the ARP mark takes the full logo's place so the button fits. The mobile
+// menu has it too.
+// On the Clinovate site, the logo and every menu link (Products, About Us, Reports, Daily Insights, Careers, Contact)
+// go to the main Aripa site (data/site.js). "Request a Demo" stays here: it lands on this page's Contact form.
+import { ARIPA } from '../data/site.js';
+const DEMO = '/#contact';
+import '../styles/nav.css';
+---
+<header class="site-nav sticky top-0 z-50" data-nav>
+  <div class="nav-shell">
+    <nav class="mx-auto flex h-[72px] max-w-container items-center justify-between gap-6 px-6 lg:px-10 xl:px-14 2xl:px-16 xl:grid xl:grid-cols-[1fr_auto_1fr]">
+      <a href={ARIPA} aria-label="Aripa Connect home" class="nav-brand justify-self-start"><img src="/brand/aripa-logo-dark.webp" width="440" height="98" alt="Aripa Connect" class="nav-word h-8 w-auto sm:h-10" /><img src="/brand/aripa-mark-light.webp" width="300" height="193" alt="" class="nav-mark" decoding="async" /></a>
+
+      <ul class="nav-links hidden items-center gap-6 text-[14px] font-medium text-white/80 lg:flex xl:gap-8">
+        <li><a href={`${ARIPA}/#platforms`} class="nav-link">Products</a></li>
+        <li><a href={`${ARIPA}/about`} class="nav-link">About Us</a></li>
+        <li><a href={`${ARIPA}/reports`} class="nav-link">Reports</a></li>
+        <li><a href={`${ARIPA}/daily-insights`} class="nav-link">Daily Insights</a></li>
+        <li><a href={`${ARIPA}/careers`} class="nav-link">Careers</a></li>
+        <li><a href={`${ARIPA}/contact`} class="nav-link">Contact</a></li>
+      </ul>
+
+      <div class="flex items-center justify-end gap-3">
+        <div class="nav-cta">
+          <a href={DEMO} class="nav-login nav-cta-demo nav-cta-solo nocap"><span>Request a Demo</span></a>
+        </div>
+        <button id="menu-btn" type="button" class="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white lg:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg class="icon h-5 w-5" viewBox="0 0 24 24"><path id="menu-icon" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </nav>
+    <div id="mobile-menu" class="hidden border-t border-white/10 lg:hidden">
+      <ul class="mx-auto flex max-w-container flex-col px-6 py-4 text-base font-medium text-white/85">
+        <li><a href={`${ARIPA}/#platforms`} class="block py-3">Products</a></li>
+        <li><a href={`${ARIPA}/about`} class="block py-3">About Us</a></li>
+        <li><a href={`${ARIPA}/reports`} class="block py-3">Reports</a></li>
+        <li><a href={`${ARIPA}/daily-insights`} class="block py-3">Daily Insights</a></li>
+        <li><a href={`${ARIPA}/careers`} class="block py-3">Careers</a></li>
+        <li><a href={`${ARIPA}/contact`} class="block py-3">Contact</a></li>
+        <li class="pt-3">
+          <a href={DEMO} class="nocap block rounded-lg bg-copper-cta py-3 text-center text-sm font-semibold text-white">Request a Demo</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</header>

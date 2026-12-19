@@ -1,0 +1,72 @@
+---
+// Site footer (every page, via BaseLayout): a slowly turning globe with the three offices on the left (the office
+// facing the front is highlighted and its address shown below; the US / UK / IN chips jump to one), and the logo,
+// description, social links and Company links on the right. From the "Footer" handoff (aripa-footer.html).
+// Styles: styles/footer.css. Behaviour: scripts/footer-globe.js (office coordinates live there too).
+import '../styles/footer.css';
+import { platforms } from '../data/platforms.js';
+import { ARIPA } from '../data/site.js';   // company links and the logo go to the main Aripa site
+import { offices, flags } from '../data/contact.js';   // also listed on the Contact page
+
+const email = 'info@aripaconnect.com';
+const company = [['About Us', '/about'], ['Reports', '/reports'], ['Daily Insights', '/daily-insights'], ['Careers', '/careers'], ['Contact', '/contact']].map(([l, h]) => [l, ARIPA + h]);
+---
+<footer class="ft2">
+  <div class="ft2-wrap">
+    <div class="ft2-grid">
+      <div class="ft2-left">
+        <div class="ft2-globe"><canvas id="ft2-globe" role="img" aria-label="Globe showing Aripa Connect offices in the United States, United Kingdom and India"></canvas></div>
+        <div class="ft2-dots" role="group" aria-label="Offices">
+          {offices.map((o, i) => (
+            <button type="button" class={i === 0 ? 'ft2-dot is-on' : 'ft2-dot'} data-i={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <svg viewBox={flags[o.flag].vb} class="ft2-flag" aria-hidden="true" set:html={flags[o.flag].svg} /><span>{o.code}</span><span class="sr-only">: {o.country} office</span>
+            </button>
+          ))}
+        </div>
+        <div class="ft2-cards" aria-live="polite">
+          {offices.map((o, i) => (
+            <article class={i === 0 ? 'ft2-card is-on' : 'ft2-card'} data-i={i} aria-hidden={i === 0 ? 'false' : 'true'}>
+              <div class="ft2-card-top">
+                <p class="ft2-country"><svg viewBox={flags[o.flag].vb} class="ft2-flag" aria-hidden="true" set:html={flags[o.flag].svg} />{o.country}</p>
+                <span class="ft2-tag">{o.tag}</span>
+              </div>
+              {o.entity && <p class="ft2-entity">{o.entity}</p>}
+              <p class="ft2-addr"><svg class="ft2-i" aria-hidden="true"><use href="#i-pin"/></svg><span>{o.addr}</span></p>
+              <div class="ft2-contact">
+                <a href={`tel:${o.tel}`}><svg class="ft2-i" aria-hidden="true"><use href="#i-phone"/></svg><span>Phone:</span> <b>{o.phone}</b></a>
+                <a href={`mailto:${email}`}><svg class="ft2-i" aria-hidden="true"><use href="#i-mail"/></svg><span>Email:</span> <b>{email}</b></a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div class="ft2-right">
+        <a href={ARIPA} aria-label="Aripa Connect home"><img src="/brand/aripa-logo-dark.webp" width="440" height="98" alt="Aripa Connect" class="ft2-logo" loading="lazy" /></a>
+        <p class="ft2-desc"><b>Aripa Connect</b> powers specialized healthcare and life sciences intelligence across clinical pipelines, commercial catalysts, regulatory dossiers, and strategic decision engines.</p>
+        <div class="ft2-iconrow">
+          <div class="ft2-social">
+          <a href="https://www.linkedin.com/company/aripa-connect/" target="_blank" rel="noopener" aria-label="Aripa Connect on LinkedIn (opens in a new tab)"><svg class="ft2-i" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
+          <a href="https://www.instagram.com/aripaconnect/" target="_blank" rel="noopener" aria-label="Aripa Connect on Instagram (opens in a new tab)"><svg class="ft2-i" aria-hidden="true"><use href="#i-instagram"/></svg></a>
+          </div>
+          <ul class="ft2-picons" aria-label="Products">
+            {platforms.map((p) => (
+              <li><a href={p.href} title={p.name} aria-label={p.name}><svg aria-hidden="true"><use href={`#logo-${p.id}`}/></svg></a></li>
+            ))}
+          </ul>
+        </div>
+        <div class="ft2-line"></div>
+        <!-- Review (Dec 4): Company links in one row under the divider -->
+        <nav class="ft2-row" aria-label="Company">
+          {company.map(([label, href]) => <a href={href}>{label}</a>)}
+        </nav>
+        <div class="ft2-line ft2-line-b" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="ft2-bottom">
+      <p>Aripa Connect © 2026 · Science. Data. Intelligence.</p>
+      <!-- DEV NOTE: legal pages still to be created -->
+      <nav aria-label="Legal"><a href="#">Privacy Policy</a><a href="#">Terms &amp; Conditions</a><a href="#">Security</a></nav>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,45 @@
+<div class="aripa-chatbot" data-chatbot>
+  <button class="ac-launch" type="button" aria-label="Open Ask Aripa chat" aria-expanded="false" data-chat-open>
+    <img src="/brand/aripa-mark-light.webp" alt="" />
+    <span class="ac-tip">Ask Aripa</span>
+  </button>
+
+  <section class="ac-panel" aria-label="Ask Aripa chat" aria-hidden="true">
+    <header class="ac-head">
+      <div class="ac-avatar"><img src="/brand/aripa-mark-light.webp" alt="" /></div>
+      <div class="ac-title"><b>Ask Aripa</b><span>Online now</span></div>
+      <button class="ac-btn" type="button" aria-label="Minimize chat" data-chat-close>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+      </button>
+    </header>
+
+    <!-- Quick actions: white pills, logo + label -->
+    <nav class="ac-actions" aria-label="Quick actions">
+      <button class="ac-action ac-ph" type="button" data-chat-action="call" aria-label="Call an Aripa office">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8z"/></svg><span>Call</span>
+      </button>
+      <a class="ac-action ac-wa" href="https://wa.me/" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp (opens in a new tab)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.44-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.91-2.2-.24-.58-.49-.5-.67-.51l-.57-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.42.25-.69.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35zM12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88zm8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41z"/></svg><span>WhatsApp</span>
+      </a>
+      <button class="ac-action ac-em" type="button" data-chat-action="email" aria-label="Email Aripa Connect">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v.3l-9 5.63L3 5.8v-.3zm0 2.66V18.5A1.5 1.5 0 0 0 4.5 20h15a1.5 1.5 0 0 0 1.500-1.500V8.160l-8.470 5.300a1 1 0 0 1-1.060 0L3 8.160z"/></svg><span>Email</span>
+      </button>
+    </nav>
+
+    <div class="ac-body">
+      <div class="ac-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <div class="ac-call-sheet" aria-hidden="true" data-call-sheet>
+        <div class="ac-sheet-head"><button class="ac-btn" type="button" aria-label="Back to chat" data-call-back>←</button><b>Call an Aripa office</b></div>
+        <a class="ac-office" href="tel:+17147077172"><span>United States · HQ</span><b>+1 714-707-7172</b><span>Sugar Land, TX</span></a>
+        <a class="ac-office" href="tel:+447921173131"><span>United Kingdom · EMEA</span><b>+44 7921 173131</b><span>Harrow, UK</span></a>
+        <a class="ac-office" href="tel:+917670975205"><span>India · APAC</span><b>+91 7670975205</b><span>Hyderabad, India</span></a>
+      </div>
+    </div>
+
+    <form class="ac-form" data-chat-form>
+      <label class="ac-field"><img src="/favicon.png" alt="" /><input type="text" placeholder="Ask Aripa anything…" aria-label="Message" autocomplete="off" /></label>
+      <button class="ac-send" type="submit" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
+    </form>
+    <p class="ac-note">Answers are scripted from Aripa Connect content.</p>
+  </section>
+</div>

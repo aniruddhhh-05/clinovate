@@ -1,0 +1,42 @@
+---
+// Cookie consent bar: shown on the first visit until the visitor accepts or declines.
+// The choice is stored in localStorage ('aripa-cookie-consent' = 'accepted' | 'declined') and announced as a
+// 'aripa:consent' window event, so analytics can be loaded only after acceptance.
+// DEV NOTE: link "Privacy Policy" to the real page once it exists.
+---
+<div class="ck" data-cookie role="region" aria-label="Cookie consent" hidden>
+  <p class="ck-t"><b>We use cookies</b> to understand how the site is used and improve your experience. See our <a href="#">Privacy Policy</a>.</p>
+  <div class="ck-btns">
+    <button type="button" class="ck-no" data-ck="declined">Decline</button>
+    <button type="button" class="ck-yes" data-ck="accepted">Accept Cookies</button>
+  </div>
+</div>
+<style>
+  .ck { position:fixed; left:16px; bottom:16px; z-index:70; width:min(520px, calc(100vw - 32px)); display:flex; flex-wrap:wrap; align-items:center; gap:14px 18px;
+    border-radius:18px; padding:16px 18px; color:rgba(255,255,255,.78); background: radial-gradient(90% 120% at 0% 0%, #625146, #413833);
+    box-shadow: inset 0 0 0 1.5px rgba(212,148,62,.35), 0 24px 60px -24px rgba(0,0,0,.6); font-size:14px; line-height:1.5; }
+  .ck[hidden] { display:none; }
+  .ck-t { flex:1 1 260px; } .ck-t b { color:#fff; } .ck-t a { color:#E9B872; text-decoration:underline; text-underline-offset:2px; }
+  .ck-btns { display:flex; gap:10px; }
+  .ck button { border-radius:10px; padding:10px 16px; font-size:13.5px; font-weight:700; cursor:pointer; transition: background .25s, color .25s, box-shadow .25s; }
+  .ck-no { color:#fff; background:transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.3); } .ck-no:hover { box-shadow: inset 0 0 0 1.5px #D4943E; }
+  .ck-yes { color:#413833; background: linear-gradient(135deg,#E9B872,#D4943E); } .ck-yes:hover { filter:brightness(1.05); }
+  .ck button:focus-visible, .ck a:focus-visible { outline:2px solid #E9B872; outline-offset:3px; }
+  @media (prefers-reduced-motion: no-preference) { .ck:not([hidden]) { animation: ckIn .5s cubic-bezier(.2,.7,.2,1) .6s both; } }
+  @keyframes ckIn { from { opacity:0; transform: translateY(16px); } }
+</style>
+<script>
+  const KEY = 'aripa-cookie-consent';
+  const bar = document.querySelector<HTMLElement>('[data-cookie]');
+  let saved: string | null = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { /* storage blocked: show the bar each visit */ }
+  if (bar && !saved) {
+    bar.hidden = false;
+    bar.querySelectorAll<HTMLButtonElement>('[data-ck]').forEach((b) => b.addEventListener('click', () => {
+      const v = b.dataset.ck || 'declined';
+      try { localStorage.setItem(KEY, v); } catch (e) {}
+      bar.hidden = true;
+      window.dispatchEvent(new CustomEvent('aripa:consent', { detail: v }));
+    }));
+  }
+</script>

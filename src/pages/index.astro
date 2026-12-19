@@ -1,0 +1,572 @@
+---
+// Clinovate site's home page (clinovate.tech), opened by "Explore Clinovate" on the main Aripa site.
+// Clinovate's original landing page, word for word (src/data/clinovate.js), in this site's theme: the site's nav and
+// footer, its light sections and dark taupe panels, copper and gold accents (pg-* in pages.css, cv-* in clinovate.css).
+// Clinovate's own nav is replaced by the site's: its section links move to the footer card, and its "Request a demo"
+// buttons (which opened a demo form) land on this page's Contact section, with Clinovate picked there.
+// Clinovate's login page is left out for now; a dashboard, when there is one, is kept on the dev branch (data/dashboard.js).
+// Interactive parts: the six modules (pick one, its detail shows beside the list) and the report excerpt (point at a
+// value and its source lights up, and the other way round).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Contact from '../components/sections/Contact.astro';
+import { cvHero, cvSoa, cvAbout, cvActs, cvModules, cvFeatures, cvQtl, cvRecruit, cvReport, cvTeams, cvRuns, cvCta, cvSuite } from '../data/clinovate.js';
+import '../styles/pages.css';
+import '../styles/clinovate.css';
+
+const ext = '<svg class="icon h-3.5 w-3.5" aria-hidden="true"><use href="#i-external"/></svg>';
+const pad = (n) => String(n).padStart(2, '0');
+// a value's position on a limit bar, as a percentage of the bar
+const pct = (v, max) => Math.min(100, Math.max(0, (v / max) * 100)).toFixed(1);
+// the report's values link to their source in the list beside it
+const srcId = Object.fromEntries(cvReport.sources.map((s) => [s.tag, `cv-src-${s.id}`]));
+// the funnel's bars shorten step by step, as in the original (they are not to scale)
+const funnelBar = [100, 84, 70, 56, 46];
+---
+<BaseLayout title="Clinovate · Aripa Connect" description="Clinovate models trial design, feasibility, recruitment and reporting against registered trials, submitted evidence and your own operational data.">
+
+<!-- Hero: fills the first screen below the nav (pages.css, .pg-hero-fill); the draft schedule card beside the copy, the
+     four stats at its foot -->
+<section id="hero" class="pg-hero pg-hero-fill" style="--dx:80%;--dy:35%">
+  <div class="mx-auto max-w-container px-6 lg:px-10 xl:px-14 2xl:px-16">
+    <div class="pg-hero-row grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:gap-16">
+      <div>
+        <p class="cv-chip"><svg aria-hidden="true"><use href="#logo-clinovate"/></svg><span>{cvHero.pill}</span></p>
+        <h1 class="pg-h1 cv-h1 mt-6">{cvHero.h1}</h1>
+        <p class="pg-lead mt-5 max-w-2xl">{cvHero.lead}</p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a href="#contact" class="pg-btn" data-cf-interest="Clinovate">Request a demo <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a href="#six-modules" class="pg-btn-ghost">{cvHero.secondary} <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <ul class="cv-checks mt-8">
+          {cvHero.checks.map((c) => <li><svg class="icon h-[18px] w-[18px]" aria-hidden="true"><use href="#i-check-circle"/></svg>{c}</li>)}
+        </ul>
+      </div>
+      <div class="cv-hero-art">
+        <!-- the original's schedule of assessments card: a draft schedule with its burden flags (synthetic data) -->
+        <div class="cv-soa" data-no-sx>
+          <div class="cv-soa-head">
+            <span class="cv-soa-ic"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+            <div class="min-w-0">
+              <p class="cv-soa-t">{cvSoa.title}</p>
+              <p class="cv-soa-n">{cvSoa.note}</p>
+            </div>
+          </div>
+          <p class="cv-soa-ind"><span>{cvSoa.indication[0]}</span> <b>{cvSoa.indication[1]}</b></p>
+          <ul class="cv-soa-mets">
+            {cvSoa.metrics.map((m) => (
+              <li>
+                <span class="cv-soa-ml"><svg class="icon" aria-hidden="true"><use href={`#i-${m.icon}`}/></svg>{m.label}</span>
+                <span class="cv-soa-mv">{m.value}</span>
+                <span class="cv-soa-ms">{m.sub}</span>
+              </li>
+            ))}
+          </ul>
+          <div class="cv-soa-tbl" role="region" aria-label={cvSoa.title} tabindex="0">
+            <table>
+              <thead>
+                <tr>
+                  {cvSoa.columns.map((c) => <th scope="col">{c}</th>)}
+                  {cvSoa.visits.map((v) => <th scope="col" class:list={['cv-soa-v', v.highlighted && 'is-hl']}><span>{v.id}</span>{v.label}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {cvSoa.rows.map((r) => (
+                  <tr>
+                    <th scope="row" class="cv-soa-proc"><svg class="icon" aria-hidden="true"><use href={`#i-${r.icon}`}/></svg>{r.label}</th>
+                    <td class="cv-soa-ctq"><span class={`cv-ctq is-${r.ctqType}`}>{r.ctq}</span></td>
+                    {r.cells.map((c, k) => <td class:list={['cv-soa-c', `is-${c.style}`, cvSoa.visits[k].highlighted && 'is-hl']} data-label={`${cvSoa.visits[k].id} ${cvSoa.visits[k].label}`}>{c.val}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div class="cv-soa-alert">
+            <span class="cv-soa-bang" aria-hidden="true">!</span>
+            <div class="min-w-0">
+              <p class="cv-soa-at">{cvSoa.alert.title}</p>
+              <p class="cv-soa-ap">{cvSoa.alert.text}</p>
+              <div class="cv-soa-rec">
+                <p><svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-branch"/></svg><span>{cvSoa.alert.recommended[0]}</span> <b>{cvSoa.alert.recommended[1]}</b></p>
+                <p class="cv-soa-save"><svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-clock"/></svg>{cvSoa.alert.saving}</p>
+              </div>
+            </div>
+          </div>
+          <div class="cv-soa-foot">
+            <span><svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-graph"/></svg>{cvSoa.ref}</span>
+            <a href="#contact" data-cf-interest="Clinovate">{cvSoa.action} <svg class="icon h-3.5 w-3.5" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="pg-feats-dark mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {cvHero.stats.map((s) => (
+        <li class="pg-feat cv-stat" data-reveal>
+          <div class="cv-stat-top"><span class="cv-stat-v">{s.value}</span><span class="pg-feat-ic"><svg class="icon h-5 w-5" aria-hidden="true"><use href={`#i-${s.icon}`}/></svg></span></div>
+          <p class="cv-stat-l">{s.label}</p>
+          <p class="cv-stat-s">{s.sub}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<!-- What Clinovate is: the idea, beside what it is not -->
+<section id="platform">
+  <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
+    <div class="cv-wrap">
+      <div class="cv-head">
+        <div class="max-w-3xl">
+          <p class="pg-pill">{cvAbout.pill}</p>
+          <h2 class="pg-h2 mt-5">{cvAbout.h2[0]}<span class="pg-accent">{cvAbout.h2[1]}</span></h2>
+        </div>
+        <p class="cv-motto">{cvAbout.tagline.map((t) => <span>{t}</span>)}</p>
+      </div>
+      <div class="mt-10 grid items-start gap-10 lg:grid-cols-2 lg:gap-12">
+        <div>
+          {cvAbout.paras.map((p) => <p class="cv-body">{p}</p>)}
+          <ul class="mt-8 grid gap-4 sm:grid-cols-2">
+            {cvAbout.proof.map((b) => (
+              <li class="cv-proof">
+                <span class="cv-disc"><svg class="icon h-5 w-5" aria-hidden="true"><use href={`#i-${b.icon}`}/></svg></span>
+                <span class="min-w-0"><b>{b.title}</b><span>{b.text}</span></span>
+              </li>
+            ))}
+          </ul>
+          <p class="cv-line mt-10">{cvAbout.motto}</p>
+        </div>
+        <div class="pg-card cv-not" data-reveal>
+          <div class="cv-not-head">
+            <div class="min-w-0">
+              <h3 class="cv-h3">{cvAbout.not.title}</h3>
+              <p class="cv-p mt-1">{cvAbout.not.text}</p>
+            </div>
+            <span class="cv-badge"><svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-layers"/></svg>{cvAbout.not.badge}</span>
+          </div>
+          <ul class="cv-not-list">
+            {cvAbout.not.items.map((n) => (
+              <li>
+                <span class="cv-disc"><svg class="icon h-5 w-5" aria-hidden="true"><use href={`#i-${n.icon}`}/></svg></span>
+                <div class="min-w-0">
+                  <h4 class="cv-not-h">{n.title}</h4>
+                  <p class="cv-p mt-1">{n.desc}</p>
+                </div>
+                <span class="cv-not-x" aria-hidden="true"><svg class="icon"><use href="#i-x"/></svg></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Where Clinovate acts (dark panel): six moments, design to submission -->
+<section id="how-it-works">
+  <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
+    <div class="pg-dark cv-wrap p-6 sm:p-10 lg:p-14" data-reveal>
+      <div class="max-w-3xl">
+        <p class="pg-pill pg-pill-dark">{cvActs.pill}</p>
+        <h2 class="pg-h2 mt-5 !text-white">{cvActs.h2[0]}<span class="pg-accent">{cvActs.h2[1]}</span></h2>
+        <p class="cv-lead-d mt-5">{cvActs.lead}</p>
+      </div>
+      <ol class="cv-acts mt-12">
+        {cvActs.steps.map((s, i) => (
+          <li class="cv-act">
+            <div class="cv-act-top">
+              <span class="cv-act-n">{s.number}</span>
+              <span class="cv-act-ph">{s.phase}</span>
+              <span class="cv-act-ic"><svg class="icon" aria-hidden="true"><use href={`#i-${s.icon}`}/></svg></span>
+            </div>
+            <h3 class="cv-act-h">{s.title}</h3>
+            <p class="cv-act-p">{s.description}</p>
+            <p class="cv-act-foot"><span>{s.stepText}</span><span class="cv-act-ok"><svg class="icon h-3.5 w-3.5" aria-hidden="true"><use href="#i-shield-check"/></svg>{cvActs.aligned}</span></p>
+            {i % 3 !== 2 && i < cvActs.steps.length - 1 && <span class="cv-act-ar" aria-hidden="true"><svg class="icon"><use href="#i-caret"/></svg></span>}
+          </li>
+        ))}
+      </ol>
+      <p class="cv-line cv-line-d mt-12">{cvActs.motto}</p>
+    </div>
+  </div>
+</section>
+
+<!-- The six modules: pick one; its mission, capabilities and an example output show beside the list -->
+<section id="six-modules">
+  <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
+    <div class="cv-wrap">
+      <div class="cv-head">
+        <div class="max-w-3xl">
+          <p class="pg-pill">{cvModules.pill}</p>
+          <h2 class="pg-h2 mt-5">{cvModules.h2[0]}<span class="pg-accent">{cvModules.h2[1]}</span></h2>
+          <p class="pg-lead mt-5">{cvModules.lead}</p>
+        </div>
+        <p class="cv-motto">{cvModules.tagline.map((t) => <span>{t}</span>)}</p>
+      </div>
+      <div class="mt-12 grid items-start gap-6 lg:grid-cols-12 lg:gap-8" data-cv-mods data-no-sx>
+        <div class="cv-tabs lg:col-span-5" role="tablist" aria-orientation="vertical" aria-label="Clinovate modules">
+          {cvModules.items.map((m, i) => (
+            <button type="button" class="cv-tab" role="tab" id={`cv-t-${m.id}`} aria-controls={`cv-m-${m.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? '0' : '-1'}>
+              <span class="cv-tab-n">{pad(i + 1)}</span>
+              <span class="cv-tab-ic"><svg class="icon" aria-hidden="true"><use href={`#i-${m.icon}`}/></svg></span>
+              <span class="cv-tab-txt"><span class="cv-tab-name">{m.name}</span><span class="cv-tab-d">{m.shortDesc}</span></span>
+              <span class="cv-tab-go" aria-hidden="true"><svg class="icon"><use href="#i-caret"/></svg></span>
+            </button>
+          ))}
+        </div>
+        <div class="lg:sticky lg:top-24 lg:col-span-7">
+          {cvModules.items.map((m, i) => (
+            <div class="cv-mod" role="tabpanel" id={`cv-m-${m.id}`} aria-labelledby={`cv-t-${m.id}`} tabindex="0" hidden={i !== 0}>
+              <div class="cv-mod-head">
+                <span class="cv-mod-ic"><svg class="icon" aria-hidden="true"><use href={`#i-${m.icon}`}/></svg></span>
+                <div class="min-w-0 flex-1">
+                  <h3 class="cv-mod-h">{m.name}</h3>
+                  <p class="cv-mod-tag">{cvModules.tagPrefix}{m.tag}</p>
+                </div>
+                <span class="cv-ready"><span class="cv-live" aria-hidden="true"></span>{cvModules.ready}</span>
+              </div>
+              <p class="pg-label mt-6">{cvModules.missionLabel}</p>
+              <p class="cv-p cv-mod-mission mt-2">{m.purpose}</p>
+              <p class="pg-label mt-6">{cvModules.capsLabel}</p>
+              <ul class="cv-caps mt-3">
+                {m.capabilities.map((c) => <li><svg class="icon h-[18px] w-[18px]" aria-hidden="true"><use href="#i-check-circle"/></svg><span class="cv-cap-t">{c.title}</span><span class="cv-cap-tag">{c.tag}</span></li>)}
+              </ul>
+              <div class="cv-out mt-6">
+                <p class="cv-out-row"><span class="cv-out-l">{cvModules.outputLabel}</span><span class="cv-out-badge"><span class="cv-live" aria-hidden="true"></span>{m.exampleOutput.badge}</span></p>
+                <p class="cv-out-h">{m.exampleOutput.headlinePrefix} <b>{m.exampleOutput.headlineHighlight}</b></p>
+                <p class="cv-out-p">{m.exampleOutput.details}</p>
+                <dl class="cv-out-mets">
+                  {m.exampleOutput.metrics.map((x) => <div><dt>{x.label}</dt><dd>{x.val}</dd></div>)}
+                </dl>
+              </div>
+              <div class="cv-mod-foot">
+                <span><svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-graph"/></svg>{cvModules.fedInto}</span>
+                <a href="#contact" data-cf-interest="Clinovate">{m.standardsLink} <svg class="icon h-3.5 w-3.5" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Salient features (dark panel): the eight guarantees that hold across every module -->
+<section id="features">
+  <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
+    <div class="pg-dark cv-wrap p-6 sm:p-10 lg:p-14" data-reveal>
+      <div class="cv-head">
+        <div class="max-w-3xl">
+          <h2 class="pg-h2 !text-white">{cvFeatures.h2[0]}<span class="pg-accent">{cvFeatures.h2[1]}</span></h2>
+          <p class="cv-lead-d mt-5">{cvFeatures.lead}</p>
+        </div>
+        <p class="cv-arch"><span class="cv-arch-ic"><svg class="icon h-5 w-5" aria-hidden="true"><use href="#i-shield"/></svg></span><span><b>{cvFeatures.badge[0]}</b><span>{cvFeatures.badge[1]}</span></span></p>
+      </div>
+      <ul class="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {cvFeatures.items.map((g) => (
+          <li class="cv-g">
+            <div class="cv-g-top">
+              <span class="cv-g-ic"><svg class="icon" aria-hidden="true"><use href={`#i-${g.icon}`}/></svg></span>
+              <span class="cv-g-cat">{g.category}</span>
+              <span class="cv-g-i">{g.index}</span>
+            </div>
+            <h3 class="cv-g-h">{g.title}</h3>
+            <p class="cv-g-p">{g.description}</p>
+            <p class="cv-g-foot"><span class="cv-g-gu">{g.guarantee}</span><span class="cv-g-st"><svg class="icon h-3.5 w-3.5" aria-hidden="true"><use href="#i-check-circle"/></svg>{g.status}</span></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Quality tolerance limits: the live register, beside the guidance it follows -->
+<section id="qtl">
+  <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
+    <div class="cv-wrap">
+      <div class="max-w-3xl">
+        <h2 class="pg-h2">{cvQtl.h2[0]}<br /><span class="pg-accent">{cvQtl.h2[1]}</span></h2>
+        <p class="pg-lead mt-5">{cvQtl.lead}</p>
+      </div>
+      <div class="mt-12 grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
+        <ul class="grid gap-4 lg:col-span-7">
+          {cvQtl.limits.map((l) => (
+            <li class:list={['pg-card cv-lim', l.isBreached && 'is-breach']} data-reveal>
+              <div class="cv-lim-head">
+                <span class="cv-lim-ic"><svg class="icon" aria-hidden="true"><use href={`#i-${l.icon}`}/></svg></span>
+                <div class="min-w-0">
+                  <h3 class="cv-lim-h">{l.title}</h3>
+                  <p class="cv-lim-v"><span class="cv-lim-o">{l.observedText}, </span><span>{l.limitText}</span></p>
+                </div>
+              </div>
+              <div class="cv-bar" aria-hidden="true">
+                <span class="cv-bar-fill" style={`width:${pct(l.observedVal, l.maxScale)}%`}></span>
+                <span class="cv-bar-lim" style={`left:${pct(l.limitVal, l.maxScale)}%`} title={`Limit: ${l.limitVal}`}></span>
+              </div>
+              <p class="cv-p cv-lim-p">{l.description}</p>
+            </li>
+          ))}
+        </ul>
+        <aside class="pg-dark cv-guide lg:sticky lg:top-24 lg:col-span-5" data-reveal>
+          <span class="cv-guide-ic"><svg class="icon h-6 w-6" aria-hidden="true"><use href="#i-book"/></svg></span>
+          <h3 class="cv-guide-h mt-5">{cvQtl.guide.h3[0]}<br />{cvQtl.guide.h3[1]}</h3>
+          <p class="cv-guide-p mt-4">{cvQtl.guide.text}</p>
+          <ul class="cv-guide-list mt-6">
+            {cvQtl.guide.items.map((g) => <li><span><svg class="icon h-4 w-4" aria-hidden="true"><use href={`#i-${g.icon}`}/></svg></span>{g.text}</li>)}
+          </ul>
+          <p class="cv-guide-tag mt-7">{cvQtl.guide.tagline}</p>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Recruitment arithmetic (dark panel): the worked funnel, then the three routes to patients -->
+<section id="recruitment-arithmetic">
+  <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
+    <div class="pg-dark cv-wrap p-6 sm:p-10 lg:p-14" data-reveal>
+      <div class="cv-head">
+        <div class="max-w-3xl">
+          <p class="pg-pill pg-pill-dark">{cvRecruit.pill}</p>
+          <h2 class="pg-h2 mt-5 !text-white">{cvRecruit.h2[0]}<br /><span class="pg-accent">{cvRecruit.h2[1]}</span></h2>
+          <p class="cv-lead-d mt-5">{cvRecruit.lead}</p>
+        </div>
+        <p class="cv-motto cv-motto-d">{cvRecruit.tagline.map((t) => <span>{t}</span>)}</p>
+      </div>
+      <ol class="cv-funnel mt-12">
+        {cvRecruit.funnel.map((f, i) => (
+          <li class="cv-fn">
+            <div class="cv-fn-top"><span class="cv-fn-ic"><svg class="icon" aria-hidden="true"><use href={`#i-${f.icon}`}/></svg></span><span class="cv-fn-n">{f.number}</span></div>
+            <h3 class="cv-fn-h">{f.title}</h3>
+            <p class="cv-fn-p">{f.subtitle}</p>
+            <span class="cv-fn-bar" style={`--w:${funnelBar[i]}%`} aria-hidden="true"></span>
+          </li>
+        ))}
+      </ol>
+      <p class="cv-note mt-6"><svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-note"/></svg>{cvRecruit.note}</p>
+      <ul class="mt-10 grid gap-5 md:grid-cols-3">
+        {cvRecruit.routes.map((r) => (
+          <li class="cv-route">
+            <span class="cv-route-ic"><svg class="icon h-5 w-5" aria-hidden="true"><use href={`#i-${r.icon}`}/></svg></span>
+            <h3 class="cv-route-h mt-4">{r.title}</h3>
+            <span class="cv-rule" aria-hidden="true"></span>
+            <p class="cv-route-p">{r.parts.map((t) => t === 'Clinovate' ? <strong>{t}</strong> : t)}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Traceable insights: a report excerpt whose values link to their sources -->
+<section id="insights">
+  <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
+    <div class="cv-wrap">
+      <div class="cv-head">
+        <div class="max-w-3xl">
+          <p class="pg-pill">{cvReport.pill}</p>
+          <h2 class="pg-h2 mt-5">{cvReport.h2[0]}<br /><span class="pg-accent">{cvReport.h2[1]}</span></h2>
+          <p class="pg-lead mt-5">{cvReport.lead}</p>
+        </div>
+        <p class="cv-motto">{cvReport.tagline.map((t) => <span>{t}</span>)}</p>
+      </div>
+      <div class="mt-12 grid items-start gap-6 lg:grid-cols-12 lg:gap-8" data-cv-trace data-no-sx>
+        <article class="pg-card cv-doc lg:col-span-7">
+          <p class="cv-doc-meta"><span>{cvReport.head[0]}</span><span>{cvReport.head[1]}</span></p>
+          <h3 class="cv-doc-h3">{cvReport.h3}</h3>
+          <h4 class="cv-doc-h4">{cvReport.h4}</h4>
+          <div class="cv-doc-body">
+            {cvReport.paras.map((p) => (
+              <p>{p.map((s) => typeof s === 'string' ? s : <a href={`#${srcId[s.tag]}`} class="cv-cite" data-tag={s.tag}>{s.v}<sup>{s.tag}</sup></a>)}</p>
+            ))}
+          </div>
+        </article>
+        <div class="lg:col-span-5">
+          <p class="pg-label">{cvReport.sourcesLabel}</p>
+          <ul class="cv-srcs mt-4">
+            {cvReport.sources.map((s) => (
+              <li class="cv-src" id={`cv-src-${s.id}`} data-tag={s.tag}>
+                <span class="cv-src-ic"><svg class="icon h-5 w-5" aria-hidden="true"><use href={`#i-${s.icon}`}/></svg></span>
+                <span class="cv-src-code">{s.code}</span>
+                <span class="cv-src-txt"><b>{s.title}</b><span>{s.description}</span></span>
+                <span class="cv-src-go" aria-hidden="true"><svg class="icon"><use href="#i-caret"/></svg></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- What it changes, by team (dark panel): the matrix; a card per team on phones -->
+<section id="team-impact">
+  <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
+    <div class="pg-dark cv-wrap p-6 sm:p-10 lg:p-14" data-reveal>
+      <div class="max-w-3xl">
+        <h2 class="pg-h2 !text-white">{cvTeams.h2[0]}<span class="pg-accent">{cvTeams.h2[1]}</span></h2>
+        <p class="cv-lead-d mt-5">{cvTeams.lead}</p>
+      </div>
+      <div class="cv-tm mt-10">
+        <table class="cv-tm-tbl">
+          <thead><tr>{cvTeams.columns.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+          <tbody>
+            {cvTeams.rows.map((r) => (
+              <tr>
+                <th scope="row">{r.team}</th>
+                <td data-label={cvTeams.columns[1]}>{r.whatChanges}</td>
+                <td data-label={cvTeams.columns[2]} class="cv-tm-m">{r.measure}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- What it runs on: sources, standards, deployment, governance -->
+<section id="intelligence">
+  <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
+    <div class="cv-wrap">
+      <div class="max-w-3xl">
+        <p class="pg-pill">{cvRuns.pill}</p>
+        <h2 class="pg-h2 mt-5">{cvRuns.h2[0]}<span class="pg-accent">{cvRuns.h2[1]}</span></h2>
+        <p class="pg-lead mt-5"><strong class="font-bold text-ink">{cvRuns.lead[0]}</strong>{cvRuns.lead[1]}</p>
+      </div>
+      <div class="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {cvRuns.groups.map((g) => (
+          <article class="pg-card cv-run" data-reveal>
+            <div class="cv-run-head">
+              <span class="cv-sq"><svg class="icon h-[22px] w-[22px]" aria-hidden="true"><use href={`#i-${g.headerIcon}`}/></svg></span>
+              <div class="min-w-0">
+                <h3 class="cv-h3">{g.title}</h3>
+                <p class="cv-run-sub">{g.subtitle}</p>
+              </div>
+            </div>
+            <ul class="cv-run-list">
+              {g.items.map((x) => <li><svg class="icon h-4 w-4" aria-hidden="true"><use href={`#i-${x.icon}`}/></svg>{x.label}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Get started (dark panel) -->
+<section id="final-cta">
+  <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
+    <div class="pg-dark cv-wrap px-6 py-12 text-center sm:px-12 sm:py-16 lg:py-20" data-reveal>
+      <p class="pg-pill pg-pill-dark">{cvCta.pill}</p>
+      <h2 class="pg-h2 mx-auto mt-5 max-w-4xl !text-white">{cvCta.h2}</h2>
+      <p class="cv-lead-d mx-auto mt-5 max-w-3xl">{cvCta.lead}</p>
+      <div class="mt-9 flex flex-wrap justify-center gap-3">
+        <a href="#contact" class="pg-btn" data-cf-interest="Clinovate">Request a demo <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a href="#hero" class="cv-btn-d">{cvCta.secondary} <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+      <ul class="cv-trust">
+        {cvCta.trust.map((t) => <li><span class="cv-trust-ic"><svg class="icon h-4 w-4" aria-hidden="true"><use href={`#i-${t.icon}`}/></svg></span>{t.label}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Clinovate's own footer: about, navigation, the Aripa products, the enterprise desk -->
+<section id="suite">
+  <div class="mx-auto max-w-container px-6 pb-8 pt-16 lg:px-10 xl:px-14 2xl:px-16">
+    <div class="pg-card cv-wrap cv-suite" data-reveal>
+      <div>
+        <p class="cv-brand"><svg aria-hidden="true"><use href="#logo-clinovate"/></svg>Clinovate</p>
+        <p class="cv-p mt-5">{cvSuite.about}</p>
+        <p class="cv-disclaimer mt-5">{cvSuite.disclaimer}</p>
+        <ul class="cv-suite-badges mt-5">{cvSuite.badges.map((b) => <li><svg class="icon h-4 w-4" aria-hidden="true"><use href={`#i-${b.icon}`}/></svg>{b.text}</li>)}</ul>
+      </div>
+      <nav aria-label="Clinovate sections">
+        <p class="pg-label">Navigation</p>
+        <ul class="cv-suite-links">{cvSuite.nav.map((l) => <li><a href={l.href}>{l.name}</a></li>)}</ul>
+      </nav>
+      <div>
+        <p class="pg-label">Aripa Products</p>
+        <ul class="cv-suite-links">
+          {cvSuite.apps.map((a) => a.current
+            ? <li><span class="cv-suite-cur" aria-current="page">{a.name}<span class="cv-suite-act">Current</span></span></li>
+            : <li><a href={a.href} target="_blank" rel="noopener">{a.name} <Fragment set:html={ext} /><span class="sr-only"> (opens in a new tab)</span></a></li>)}
+        </ul>
+      </div>
+      <div>
+        <p class="pg-label">Enterprise &amp; Contact</p>
+        <p class="cv-p mt-4">{cvSuite.desk.text}</p>
+        <a href={`mailto:${cvSuite.desk.email}`} class="cv-mail nocap mt-4"><svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-mail"/></svg>{cvSuite.desk.email}</a>
+        <p class="cv-desk-row mt-3"><svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-clock"/></svg>{cvSuite.desk.turnaround}</p>
+        <a href="#contact" class="pg-btn mt-4 w-full" data-cf-interest="Clinovate">{cvSuite.desk.action} <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <p class="cv-desk-row mt-3"><svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-check-circle"/></svg>{cvSuite.desk.nda}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact: closes every standalone page; here it also takes Clinovate's "Request a demo" -->
+<Contact page />
+
+<script>
+  const motion = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const replay = (el: HTMLElement) => { el.classList.remove('is-in'); void el.offsetWidth; el.classList.add('is-in'); };
+
+  // ----- The six modules: click or arrow keys (Home / End too) pick one; its detail replaces the open one -----
+  const modRoot = document.querySelector<HTMLElement>('[data-cv-mods]');
+  if (modRoot) {
+    const tabs = [...modRoot.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panelOf = (t: HTMLButtonElement) => document.getElementById(t.getAttribute('aria-controls')!)!;
+    const select = (tab: HTMLButtonElement, focus: boolean) => {
+      if (focus) tab.focus();
+      if (tab.getAttribute('aria-selected') === 'true') return;
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        panelOf(t).hidden = !on;
+      });
+      const panel = panelOf(tab);
+      if (motion()) replay(panel);
+      // phones and tablets: the detail sits under the list; bring it into view when it starts below the screen
+      if (!focus && !matchMedia('(min-width:1024px)').matches && panel.getBoundingClientRect().top > innerHeight - 120) {
+        panel.scrollIntoView({ behavior: motion() ? 'smooth' : 'auto', block: 'start' });
+      }
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t, false));
+      t.addEventListener('keydown', (e) => {
+        const n = tabs.length;
+        const next = e.key === 'ArrowDown' || e.key === 'ArrowRight', prev = e.key === 'ArrowUp' || e.key === 'ArrowLeft';
+        const j = next ? (i + 1) % n : prev ? (i - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
+        if (j < 0) return;
+        e.preventDefault();
+        select(tabs[j], true);
+      });
+    });
+  }
+
+  // ----- The report excerpt: pointing at (or focusing) a value lights up its source, and a source its values. A tap
+  // keeps the pair lit; on phones, where the list sits under the report, it also brings the source into view -----
+  const trace = document.querySelector<HTMLElement>('[data-cv-trace]');
+  if (trace) {
+    const items = [...trace.querySelectorAll<HTMLElement>('[data-tag]')];
+    let kept: string | null = null;
+    const light = (tag: string | null) => items.forEach((el) => el.classList.toggle('is-on', el.dataset.tag === tag));
+    items.forEach((el) => {
+      el.addEventListener('mouseenter', () => light(el.dataset.tag!));
+      el.addEventListener('mouseleave', () => light(kept));
+      el.addEventListener('focus', () => light(el.dataset.tag!));
+      el.addEventListener('blur', () => light(kept));
+    });
+    trace.querySelectorAll<HTMLAnchorElement>('.cv-cite').forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      kept = a.dataset.tag!;
+      light(kept);
+      const src = document.getElementById(a.getAttribute('href')!.slice(1))!;
+      const r = src.getBoundingClientRect();
+      if (r.top < 80 || r.bottom > innerHeight) src.scrollIntoView({ behavior: motion() ? 'smooth' : 'auto', block: 'center' });
+    }));
+  }
+</script>
+
+</BaseLayout>

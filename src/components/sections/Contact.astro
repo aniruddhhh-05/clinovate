@@ -1,0 +1,173 @@
+---
+// Contact (#contact): a dark stage (heading, the contact flow drawn and animated, direct contacts) beside the plain
+// inquiry form. Closes the home page; with `page` it follows the landing hero on the Contact page (/contact) and closes
+// the other standalone pages (About, Reports, Daily Insights, Careers), styled like their sections. Each page's hero
+// holds its h1, so the heading stays an h2 everywhere.
+// The form's id (#inquiry) is where "Request a Demo" and "Request this report" links land. Flow: scripts/contact-flow.js. Form: scripts/contact-form.js. Heading, intro and consent wording are from
+// the previous aripaconnect.com contact section.
+import { platforms } from '../../data/platforms.js';
+import { offices, flags } from '../../data/contact.js';
+import '../../styles/contact.css';
+// Where the inquiry form posts (Formspree, Web3Forms, a CRM webhook...). Set PUBLIC_FORM_ENDPOINT in .env — see .env.example.
+const formEndpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || '';
+const formDemo = import.meta.env.DEV ? 'true' : undefined; // dev only: no endpoint -> show the success state without sending
+interface Props { page?: boolean }
+const { page = false } = Astro.props;
+
+// Contact flow scene: the message card's four lines (they follow the form's name, email, company and message), and the
+// three specialist areas a question can be matched to (science, market, regulatory)
+const cfLines = [124, 104, 116, 84];
+const cfSpecialists = [{ icon: 'microscope', x: 448, y: 42 }, { icon: 'chart', x: 462, y: 100 }, { icon: 'shield', x: 448, y: 158 }];
+---
+<!-- =====================================================================
+     SECTION 6 — CONTACT & ENTERPRISE INQUIRY
+     ===================================================================== -->
+<section id="contact" class={page ? 'cv-page' : 'bg-surface'}>
+  <div class:list={['mx-auto max-w-container px-6 lg:px-10 xl:px-14 2xl:px-16', page ? 'pb-20 pt-16 lg:pt-20' : 'py-24']}>
+    <!-- A centred section heading (it took over from the card's "Contact Us" eyebrow), styled as the sections before it:
+         on the home page as Reports & Insights, on the Contact page as the other pages' sections (pages.css pg-h2 / pg-lead) -->
+    <div class="mb-10 text-center lg:mb-12">
+      {page
+        ? <h2 class="pg-h2">Contact <span class="pg-accent">Us</span></h2>
+        : <h2 class="text-4xl font-bold leading-[1.12] tracking-[-0.02em] text-ink sm:text-[44px]">Contact <span class="hl-accent">Us</span></h2>}
+      <p class:list={['mx-auto max-w-2xl', page ? 'pg-lead mt-4' : 'mt-5 text-lg leading-relaxed']}>Tell us what you need and the right specialist will get back to you.</p>
+    </div>
+    <div class="cv">
+      <div class="cv-glow" aria-hidden="true"></div>
+
+      <div class="cv-side">
+        <h2 class="cv-h2">Let’s connect to advance life sciences through <span class="hl-accent">expertise and intelligence.</span></h2>
+        <p class="cv-sub">Partner with our biopharma data specialists to accelerate your clinical and commercial intelligence.</p>
+
+        <!-- The contact flow, drawn (decorative: the form's steps say the same in words). Your question is written and sent,
+             we match a specialist, they get back to you. Loops as a demo; once you start the form it follows what you
+             fill in, and plays through when your inquiry is sent. Without JS: the finished scene. -->
+        <div class="cf" data-cf aria-hidden="true">
+          <svg class="cf-svg" viewBox="0 0 484 200">
+            <defs>
+              <linearGradient id="cf-g" x1="0" x2="1"><stop offset="0" stop-color="#E58D58"/><stop offset="1" stop-color="#F2C47E"/></linearGradient>
+              <clipPath id="cf-clip"><circle cx="300" cy="100" r="24"/></clipPath>
+            </defs>
+            <path class="cf-route" id="cf-out" d="M170 86C200 40 240 40 268 84"/>
+            <path class="cf-route" id="cf-back" d="M268 116C240 160 200 160 170 114"/>
+            <path class="cf-route cf-spoke" d="M326 86C360 52 394 42 426 42"/>
+            <path class="cf-route cf-spoke is-on" d="M332 100H440"/>
+            <path class="cf-route cf-spoke" d="M326 114C360 148 394 158 426 158"/>
+            <g class="cf-plane"><path d="M-9-7L10 0-9 7-5 0Z"/></g>
+            <g class="cf-reply"><circle class="cf-reply-halo" r="10"/><circle r="4.5"/></g>
+            <g class="cf-card">
+              <rect class="cf-card-bg" x="8" y="44" width="162" height="112" rx="16"/>
+              <circle class="cf-av" cx="34" cy="70" r="12"/>
+              <use class="cf-av-ic" href="#i-user" x="26" y="62" width="16" height="16"/>
+              <rect class="cf-ttl" x="54" y="66" width="64" height="7" rx="3.5"/>
+              {cfLines.map((w, i) => (<>
+                <rect class="cf-line" x="22" y={94 + i * 14} width={w} height="6" rx="3"/>
+                <rect class="cf-fill" x="22" y={94 + i * 14} width={w} height="6" rx="3"/>
+              </>))}
+              <g class="cf-ok"><circle cx="164" cy="48" r="11"/><path d="M159 48.5l3.4 3.4 6-6.6" pathLength="1"/></g>
+            </g>
+            <g class="cf-hub">
+              <circle class="cf-ring" cx="300" cy="100" r="30"/>
+              <circle class="cf-ring cf-ring2" cx="300" cy="100" r="30"/>
+              <circle class="cf-hub-bg" cx="300" cy="100" r="30"/>
+              <image href="/brand/aripa-mark-light.webp" x="276" y="76" width="48" height="48" clip-path="url(#cf-clip)"/>
+            </g>
+            {cfSpecialists.map((sp, i) => (
+              <g class:list={['cf-sp', i === 1 && 'is-on']} transform={`translate(${sp.x} ${sp.y})`}>
+                <circle class="cf-sp-glow" r="27"/>
+                <circle class="cf-sp-bg" r="20"/>
+                <use href={`#i-${sp.icon}`} x="-10" y="-10" width="20" height="20"/>
+              </g>
+            ))}
+          </svg>
+          <p class="cf-cap"><span data-cf-n>3</span><span data-cf-t>We get in touch</span></p>
+        </div>
+
+        <!-- Reach us: a card per office (data/contact.js, as in the footer) that calls it: flag, city, its role and live local
+             time, a dot lit while it is open (office hours, Mon–Fri, in its own zone; the same rule as the Contact page's
+             "follow the sun" board), and its number. Then the email. Times:
+             scripts/contact-reach.js; without JS, no times. Three tiles across when there is room, else one
+             panel of slim rows (styles/contact.css). -->
+        <div class="cv-reach">
+          <ul class="cv-offices">
+            {offices.map((o) => (
+              <li>
+                <a class="cv-office" href={`tel:${o.tel}`} aria-label={`Call ${o.city}, ${o.country}: ${o.phone}`}
+                   data-office={`Call ${o.city}, ${o.country}: ${o.phone}`} data-tz={o.tz} data-open={o.hours[0]} data-close={o.hours[1]}>
+                  <span class="cv-office-top">
+                    <svg viewBox={flags[o.flag].vb} class="cv-flag" aria-hidden="true" set:html={flags[o.flag].svg} />
+                    <span class="cv-office-city">{o.city}</span>
+                    <span class="cv-office-dot" aria-hidden="true"></span>
+                  </span>
+                  <span class="cv-office-meta"><span class="cv-office-tag">{o.tag}</span><span class="cv-office-time" data-office-time></span></span>
+                  <span class="cv-office-tel"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>{o.phone}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div class="cv-mail">
+            <a class="cv-mail-a nocap" href="mailto:info@aripaconnect.com"><span class="cv-ic"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg></span>info@aripaconnect.com</a>
+          </div>
+        </div>
+        <p class="cv-nda"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Confidential. NDA available on request.</p>
+      </div>
+
+      <form id="inquiry" class="cx-form" novalidate data-endpoint={formEndpoint} data-demo={formDemo}>
+        <!-- Spam trap: hidden from people, bots tend to fill it. Submissions with it filled are dropped. -->
+        <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true"><label>Leave this field empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label></div>
+        <div class="cx-head">
+          <h3 class="cx-h">Your next business opportunity starts with a conversation.</h3>
+          <p class="cx-lead">Engage with <b>Aripa Connect</b> for life sciences expertise and confident, informed decisions.</p>
+          <ol class="cx-steps" aria-label="What happens next">
+            <li><span>1</span>Share your question</li>
+            <li><span>2</span>We match a specialist</li>
+            <li><span>3</span>We get in touch</li>
+          </ol>
+        </div>
+        <div class="cx-fields">
+          <div class="cx-f">
+            <label for="cf-name">Full name <b>*</b></label>
+            <input id="cf-name" type="text" name="name" autocomplete="name" required />
+          </div>
+          <div class="cx-f">
+            <label for="cf-email">Work email <b>*</b></label>
+            <input id="cf-email" type="email" name="email" autocomplete="email" required />
+          </div>
+          <div class="cx-f">
+            <label for="cf-company">Organization / company <b>*</b></label>
+            <input id="cf-company" type="text" name="company" autocomplete="organization" required />
+          </div>
+          <div class="cx-f">
+            <label for="cf-interest">Area of interest</label>
+            <select id="cf-interest" name="interest">
+              <option value="General Inquiry">General inquiry</option>
+              {platforms.map((p) => <option value={p.name}>{p.name}</option>)}
+              <option value="Enterprise Solutions">Enterprise solutions</option>
+            </select>
+          </div>
+          <div class="cx-f cx-wide">
+            <label for="cf-message">Message</label>
+            <textarea id="cf-message" name="message" rows="4" maxlength="1000" placeholder="A question, a project, a dataset you need..."></textarea>
+          </div>
+          <label class="cx-consent cx-wide">
+            <input type="checkbox" name="consent" required />
+            <span>I agree to share my information with Aripa Connect and understand it will be used as described in its <a href="#">Privacy Policy</a>. <b>*</b></span>
+          </label>
+          <label class="cx-consent cx-wide">
+            <input type="checkbox" name="updates" value="yes" />
+            <span>I agree to receive communication from Aripa Connect.</span>
+          </label>
+        </div>
+        <p id="form-error" class="cx-alert" role="alert" hidden>Please complete the required fields and accept the privacy terms.</p>
+        <p id="form-send-error" class="cx-alert" role="alert" hidden>We couldn't send your inquiry just now. Please try again in a moment, or email us at info@aripaconnect.com.</p>
+        <button type="submit" class="cx-btn">Start the conversation <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <div id="form-success" class="cx-done" role="status" hidden>
+          <span class="cx-done-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg></span>
+          <h3>Thank you.</h3>
+          <p>Your inquiry is in. A specialist from our team will be in touch shortly.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+

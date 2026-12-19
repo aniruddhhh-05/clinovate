@@ -1,0 +1,23 @@
+# Security and caching headers. Read automatically by Netlify and Cloudflare Pages.
+# Vercel ignores this file: the same headers are set in vercel.json. Keep the two in sync.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+# Astro's built JS/CSS files have content hashes in their names, so they can be cached forever
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Web fonts: the version is in each file name (fraunces-v40-…), so a new version gets a new name
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Clinovate dashboard (/clinovate/dashboard/, dev branch only): its built files have content hashes too; the app itself stays
+# out of search
+/clinovate/dashboard/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/clinovate/dashboard/*
+  X-Robots-Tag: noindex

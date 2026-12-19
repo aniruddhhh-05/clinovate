@@ -1,0 +1,84 @@
+---
+// Thank-you page (/thank-you): where the contact form (#inquiry, scripts/contact-form.js) lands once an inquiry is sent.
+// The form leaves the sender's name, email and area of interest in sessionStorage ("aripa:inquiry") so the page can
+// greet them and say where the reply goes; visited directly, it shows the same page without the personal details.
+// The three steps mirror the form's "what happens next" (share, match, get in touch). Styles: styles/thanks.css (ty-*).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ARIPA } from '../data/site.js';
+import '../styles/pages.css';
+import '../styles/thanks.css';
+
+const email = 'info@aripaconnect.com';
+const phone = '+1 714-707-7172';
+const steps = [
+  { t: 'Share your question', d: 'Your inquiry is with our team.', state: 'done' },
+  { t: 'We match a specialist', d: 'Someone who knows your area reads it.', state: 'now' },
+  { t: 'We get in touch', d: 'A specialist replies to you directly.', state: 'next' },
+];
+const more = [
+  { href: `${ARIPA}/reports`, icon: 'i-file-text', t: 'Reports', d: 'In-depth market, pipeline and pricing intelligence.' },
+  { href: `${ARIPA}/daily-insights`, icon: 'i-trend', t: 'Daily Insights', d: "Today's signals from across biopharma, source-linked." },
+  { href: `${ARIPA}/#platforms`, icon: 'i-layers', t: 'Our Platforms', d: 'Six apps, from molecule to market.' },
+];
+---
+<BaseLayout title="Thank You · Aripa Connect" description="Your inquiry has been sent to Aripa Connect." noindex>
+<section class="ty-sec" aria-labelledby="ty-h">
+  <div class="mx-auto max-w-container px-6 lg:px-10 xl:px-14 2xl:px-16">
+    <div class="ty">
+      <div class="ty-badge" aria-hidden="true"><span class="ty-ring"></span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg></div>
+      <p class="pg-pill">Inquiry received</p>
+      <h1 id="ty-h" class="ty-h1">Thank you<span data-ty-name></span>.</h1>
+      <p class="ty-lead">Your message is with our team, and a specialist<span data-ty-area></span> will be in touch shortly.<span class="ty-mail" data-ty-mail hidden> We'll reply to <b class="nocap" data-ty-email></b>.</span></p>
+
+      <ol class="ty-steps pg-card" aria-label="What happens next">
+        {steps.map((s, i) => (
+          <li class={`ty-step is-${s.state}`} style={`--i:${i}`}>
+            <span class="ty-dot" aria-hidden="true">{s.state === 'done'
+              ? <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+              : <span>{i + 1}</span>}</span>
+            <span class="ty-step-tx">
+              <span class="ty-step-t">{s.t}</span>
+              <span class="ty-step-d">{s.d}</span>
+              <span class="ty-tag">{s.state === 'done' ? 'Done' : s.state === 'now' ? 'In progress' : 'Next'}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <div class="ty-cta">
+        <a href="/" class="pg-btn">Back to homepage <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a href="/#contact" class="pg-btn-ghost">Send another inquiry</a>
+      </div>
+    </div>
+
+    <div class="ty-more">
+      <h2 class="ty-h2">While you wait</h2>
+      <ul class="ty-cards">
+        {more.map((m) => (
+          <li><a class="ty-card" href={m.href}>
+            <span class="ty-card-ic"><svg class="icon" aria-hidden="true"><use href={`#${m.icon}`}/></svg></span>
+            <span class="ty-card-t">{m.t}</span>
+            <span class="ty-card-d">{m.d}</span>
+            <span class="ty-card-go" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span>
+          </a></li>
+        ))}
+      </ul>
+      <p class="ty-help">Need something urgently? Email <a class="nocap" href={`mailto:${email}`}>{email}</a> or call <a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a>.</p>
+    </div>
+  </div>
+</section>
+</BaseLayout>
+
+<script>
+  // personal touch from the form just sent (same tab, this session only)
+  try {
+    const d = JSON.parse(sessionStorage.getItem('aripa:inquiry') || 'null');
+    if (d) {
+      const first = String(d.name || '').trim().split(/\s+/)[0];
+      const set = (sel: string, text: string) => { const el = document.querySelector<HTMLElement>(sel); if (el) el.textContent = text; };
+      if (first) set('[data-ty-name]', `, ${first.slice(0, 40)}`);
+      if (d.interest && d.interest !== 'General Inquiry') set('[data-ty-area]', ` for ${String(d.interest).slice(0, 60)}`);
+      if (d.email) { set('[data-ty-email]', String(d.email).slice(0, 120)); document.querySelector<HTMLElement>('[data-ty-mail]')!.hidden = false; }
+    }
+  } catch { /* storage blocked: the generic page is fine */ }
+</script>

@@ -1,0 +1,75 @@
+/* Thank-you page (/thank-you, pages/thank-you.astro): a centred confirmation (check badge, greeting, the three steps
+   with the first done and the second in progress), then "while you wait" links to Reports, Daily Insights and the
+   platforms. */
+.ty-sec { padding:clamp(40px, calc(8 * var(--vh)), 96px) 0 clamp(64px, calc(10 * var(--vh)), 112px); }
+.ty { display:flex; flex-direction:column; align-items:center; max-width:920px; margin-inline:auto; text-align:center; }
+
+.ty-badge { position:relative; display:grid; place-items:center; width:76px; height:76px; margin-bottom:22px; border-radius:50%;
+  background:linear-gradient(135deg,#A9552F,#C97A43); box-shadow: 0 20px 36px -18px rgba(169,85,47,.95); }
+.ty-badge svg { position:relative; width:34px; height:34px; fill:none; stroke:#fff; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+.ty-ring { position:absolute; inset:-9px; border-radius:50%; border:1.5px solid rgba(201,122,67,.4); }
+.ty-h1 { margin-top:14px; font-size:clamp(34px, calc(4 * var(--vw)), 52px); font-weight:800; line-height:1.1; letter-spacing:-.025em; color:#1E1C1A; }
+.ty-lead { margin-top:16px; max-width:36rem; font-size:18px; line-height:1.65; color:#4A4642; }
+.ty-lead b { font-weight:700; color:#1E1C1A; overflow-wrap:anywhere; }
+
+/* steps: a row of three joined by a line (a column on phones) */
+.ty-steps { position:relative; display:grid; gap:22px; width:100%; margin-top:40px; padding:26px 22px; text-align:left; }
+@media (min-width:768px) { .ty-steps { grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px; padding:30px 28px; } }
+.ty-step { position:relative; display:flex; gap:14px; align-items:flex-start; }
+.ty-dot { position:relative; z-index:1; flex:none; display:grid; place-items:center; width:40px; height:40px; border-radius:50%;
+  font-size:15px; font-weight:800; color:#A9552F; background:#FBF3EC; box-shadow: inset 0 0 0 1.5px #E7CDB8; }
+.ty-dot svg { width:20px; height:20px; fill:none; stroke:#fff; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+.ty-step.is-done .ty-dot { background:linear-gradient(135deg,#A9552F,#C97A43); box-shadow:none; }
+.ty-step.is-now .ty-dot { color:#fff; background:#D4943E; box-shadow: 0 0 0 5px rgba(212,148,62,.18); }
+.ty-step.is-next .ty-dot { color:#8A7E75; }
+/* connector to the next step */
+.ty-step:not(:last-child)::after { content:""; position:absolute; left:19px; top:46px; bottom:-18px; width:2px; border-radius:2px; background:#EADFD4; }
+.ty-step.is-done:not(:last-child)::after { background:linear-gradient(#C97A43,#D4943E); }
+@media (min-width:768px) {
+  .ty-step:not(:last-child)::after { left:52px; right:-12px; top:19px; bottom:auto; width:auto; height:2px; }
+  .ty-step-tx { padding-top:0; }
+}
+.ty-step-tx { display:flex; flex-direction:column; min-width:0; padding-top:2px; }
+@media (min-width:768px) { .ty-step { flex-direction:column; gap:14px; } }
+.ty-step-t { font-size:16px; font-weight:800; color:#1E1C1A; text-transform:capitalize; }
+.ty-step-d { margin-top:4px; font-size:14px; line-height:1.5; color:#5E5852; }
+.ty-tag { align-self:flex-start; margin-top:10px; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
+.ty-step.is-done .ty-tag { color:#8F4627; background:#F7E4D8; }
+.ty-step.is-now .ty-tag { color:#7A4A12; background:#FBEACB; }
+.ty-step.is-next .ty-tag { color:#6E6862; background:#F1ECE6; }
+
+.ty-cta { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-top:32px; }
+
+/* while you wait */
+.ty-more { max-width:1160px; margin:72px auto 0; }
+.ty-h2 { text-align:center; font-size:clamp(24px, calc(2.4 * var(--vw)), 30px); font-weight:800; letter-spacing:-.02em; color:#1E1C1A; }
+.ty-cards { display:grid; gap:14px; margin-top:24px; }
+@media (min-width:768px) { .ty-cards { grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px; } }
+.ty-cards > li { display:flex; }
+.ty-card { position:relative; flex:1; display:flex; flex-direction:column; padding:24px 24px 22px; border-radius:20px; background:#fff;
+  box-shadow: inset 0 0 0 1px #E6DFD5, 0 30px 60px -48px rgba(143,70,39,.45); transition: box-shadow .25s, transform .25s; }
+.ty-card:hover { transform:translateY(-2px); box-shadow: inset 0 0 0 1.5px #D4943E, 0 30px 60px -40px rgba(143,70,39,.5); }
+.ty-card:focus-visible { outline:2px solid #D4943E; outline-offset:3px; }
+.ty-card-ic { display:grid; place-items:center; width:44px; height:44px; border-radius:12px; color:#A9552F; background:#FBF3EC; box-shadow: inset 0 0 0 1px #F0DCCB; }
+.ty-card-ic svg { width:22px; height:22px; }
+.ty-card-t { margin-top:16px; font-size:17px; font-weight:800; color:#1E1C1A; }
+.ty-card-d { margin-top:6px; padding-right:28px; font-size:14.5px; line-height:1.55; color:#5E5852; }
+.ty-card-go { position:absolute; right:22px; bottom:22px; display:grid; place-items:center; width:30px; height:30px; border-radius:50%; color:#A9552F; background:#FBF3EC; transition: background .25s, color .25s, transform .25s; }
+.ty-card-go svg { width:15px; height:15px; }
+.ty-card:hover .ty-card-go { color:#fff; background:#BC643D; transform:translateX(2px); }
+.ty-help { margin-top:28px; text-align:center; font-size:15px; color:#5E5852; }
+.ty-help a { white-space:nowrap; font-weight:700; color:#A9552F; text-decoration:underline; text-decoration-color:rgba(169,85,47,.35); text-underline-offset:3px; }
+.ty-help a:hover { text-decoration-color:currentColor; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ty-badge { animation: tyPop .6s cubic-bezier(.3,1.5,.5,1) both; }
+  .ty-badge path { stroke-dasharray:1; stroke-dashoffset:1; animation: tyDraw .45s ease-out .35s forwards; }
+  .ty-ring { animation: tyRing 2.4s ease-out .6s infinite; }
+  .ty-step { animation: tyIn .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(.35s + var(--i) * .12s); }
+  .ty-step.is-now .ty-dot { animation: tyPulse 1.8s ease-in-out infinite; }
+}
+@keyframes tyPop { from { opacity:0; transform:scale(.6); } }
+@keyframes tyDraw { to { stroke-dashoffset:0; } }
+@keyframes tyRing { 0% { opacity:.9; transform:scale(.9); } 70%, 100% { opacity:0; transform:scale(1.35); } }
+@keyframes tyIn { from { opacity:0; transform:translateY(10px); } }
+@keyframes tyPulse { 50% { box-shadow: 0 0 0 9px rgba(212,148,62,.08); } }

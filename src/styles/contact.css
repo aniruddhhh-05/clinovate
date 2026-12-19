@@ -1,0 +1,198 @@
+/* ===== Contact (#contact, src/components/sections/Contact.astro) =====
+   One dark stage: heading, the contact flow drawn and animated, and direct contacts on the left; the inquiry form in a
+   raised white card on the right (stacked on phones). Flow: scripts/contact-flow.js (sets data-stage on [data-cf]);
+   form: scripts/contact-form.js. Base styles are the finished scene, so no-JS and reduced-motion visitors see it whole. */
+#contact [hidden] { display:none !important; }
+
+/* ---- Stage ---- */
+.cv { position:relative; isolation:isolate; overflow:hidden; display:grid; gap:10px; padding:8px; border-radius:28px;
+  background:
+    radial-gradient(70% 55% at 0% 0%, rgba(212,148,62,.2), transparent 70%),
+    radial-gradient(60% 70% at 25% 115%, rgba(188,100,61,.24), transparent 70%),
+    var(--dark-surface);   /* the site's dark brown (global.css) */
+  box-shadow: 0 60px 110px -70px rgba(42,36,33,.85), inset 0 0 0 1px rgba(255,255,255,.06); }
+.cv::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background-image: radial-gradient(rgba(242,207,142,.16) 1.1px, transparent 1.3px); background-size:22px 22px;
+  -webkit-mask-image: radial-gradient(45% 60% at 0% 0%, #000, transparent 100%); mask-image: radial-gradient(45% 60% at 0% 0%, #000, transparent 100%); }
+.cv-glow { position:absolute; z-index:-1; left:-140px; top:34%; width:560px; height:560px; border-radius:50%; pointer-events:none;
+  background: radial-gradient(circle, rgba(201,122,67,.3), rgba(201,122,67,0) 65%); }
+@media (min-width:1024px) {
+  .cv { grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); gap:12px; padding:12px; }
+  /* side by side, when the dark side runs taller the form keeps its own height (the message box stays four lines, as on
+     tablets and phones) and sits centred in its card, the extra height shared above and below it (the thank-you is
+     centred the same way) */
+  .cx-form:not(:has(.cx-done:not([hidden]))) { display:flex; flex-direction:column; justify-content:center; }
+  .cx-form .cx-btn { align-self:flex-start; }
+}
+
+.cv-side { display:flex; flex-direction:column; padding:30px 18px 22px; color:#fff; }
+@media (min-width:640px) { .cv-side { padding:40px 34px 30px; } }
+@media (min-width:1024px) { .cv-side { padding:44px 30px 30px 40px; } }
+.cv-h2 { font-size:28px; font-weight:800; line-height:1.14; letter-spacing:-.025em; color:#fff; }
+@media (min-width:640px) { .cv-h2 { font-size:34px; } }
+@media (min-width:1024px) and (max-width:1279px) { .cv-h2 { font-size:30px; } }   /* narrow side column beside the form */
+@media (min-width:1280px) { .cv-h2 { font-size:38px; } }
+.cv-h2 .hl-accent { background-image: linear-gradient(100deg,#E58D58 5%,#F2C47E 95%); }
+.cv-sub { margin-top:14px; max-width:30rem; font-size:16px; line-height:1.6; color:rgba(255,255,255,.72); }
+
+/* ---- Contact flow: your card -> Aripa -> a specialist -> back to you (stages: compose, send, match, touch, done) ---- */
+.cf { margin-top:28px; padding:14px 12px 16px; border-radius:22px; background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 24px 50px -36px rgba(0,0,0,.6); }
+@media (min-width:640px) { .cf { padding:18px 20px 18px; } }
+/* Phones (under 768px, or a touch screen under 500px tall, as in report-shelf.css): no illustration. Hidden, its demo
+   never starts (scripts/contact-flow.js runs it only while it is on screen). Tablets and computers: unchanged. */
+@media (max-width:767px), (pointer:coarse) and (max-height:500px) { .cf { display:none; } }
+.cf-svg { display:block; width:100%; height:auto; overflow:visible; }
+.cf-route { fill:none; stroke:rgba(255,255,255,.24); stroke-width:1.6; stroke-linecap:round; stroke-dasharray:.1 7; }
+.cf-route.is-on { stroke:#F2CF8E; }
+.cf-card-bg { fill:rgba(255,255,255,.07); stroke:rgba(255,255,255,.16); }
+.cf-av { fill:rgba(233,184,114,.16); }
+.cf-av-ic { color:#F2CF8E; }
+.cf-ttl { fill:rgba(255,255,255,.32); }
+.cf-line { fill:rgba(255,255,255,.1); }
+.cf-fill { fill:url(#cf-g); transform-box:fill-box; transform-origin:0 50%; transform:scaleX(var(--f, 1)); }
+.cf-ok { opacity:0; }
+.cf:not([data-stage]) .cf-ok, .cf[data-stage="done"] .cf-ok { opacity:1; }
+.cf-ok circle { fill:#3F8F5E; stroke:#3A322D; stroke-width:3; transform-box:fill-box; transform-origin:center; }
+.cf-ok path { fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.cf-hub-bg { fill:#2E2724; stroke:rgba(233,184,114,.55); stroke-width:1.5; }
+.cf-ring { fill:none; stroke:rgba(242,207,142,.6); stroke-width:1.5; opacity:0; transform-box:fill-box; transform-origin:center; }
+.cf-sp-bg { fill:rgba(255,255,255,.05); stroke:rgba(255,255,255,.18); stroke-width:1.2; }
+.cf-sp use { color:rgba(255,255,255,.5); }
+.cf-sp-glow { fill:none; stroke:rgba(242,207,142,.32); stroke-width:1.2; opacity:0; transform-box:fill-box; transform-origin:center; }
+.cf-sp.is-scan .cf-sp-bg { stroke:rgba(242,207,142,.75); }
+.cf-sp.is-on .cf-sp-bg { fill:rgba(233,184,114,.16); stroke:#F2CF8E; }
+.cf-sp.is-on use { color:#F2CF8E; }
+.cf-sp.is-on .cf-sp-glow { opacity:1; }
+.cf-plane, .cf-reply { opacity:0; }
+.cf-plane.is-on, .cf-reply.is-on { opacity:1; }
+.cf-plane path { fill:#F2CF8E; }
+.cf-reply circle { fill:#F2CF8E; }
+.cf-reply .cf-reply-halo { fill:rgba(242,207,142,.22); }
+/* caption: the step in words, as in the form */
+.cf-cap { display:flex; align-items:center; justify-content:center; gap:9px; margin-top:4px; font-size:13.5px; font-weight:700; color:rgba(255,255,255,.85); text-transform:capitalize; }
+.cf-cap span:first-child { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; font-size:11.5px; font-weight:800; color:#2E2724; background:linear-gradient(135deg,#E9B872,#D4943E); }
+/* end of a demo round: the filled lines, the check and the match fade before the next round */
+.cf.is-out :is(.cf-fill, .cf-ok, .cf-sp-glow) { opacity:0; }
+
+/* Reach us: the offices (each calls its number), then the email bar. The dot lights (gold, as the "follow the sun"
+   board) while the office is open. By the column's width:
+     under 400px  one panel of rows: city and dot over role · time (under 360px, time only), the number to the right
+     400-519px    one panel of one-line rows: city, dot, time ... number (no role)
+     520px up     three tiles across: city and dot, role · time, the number */
+.cv-reach { display:grid; gap:10px; margin-top:24px; container-type:inline-size; }
+.cv-offices { display:grid; padding:3px; border-radius:18px; background:rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.11); }
+.cv-offices li + li { border-top:1px solid rgba(255,255,255,.08); }
+.cv-office { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"top tel" "meta tel"; align-items:center; column-gap:12px; row-gap:2px;
+  height:100%; padding:9px 12px; border-radius:15px; color:#fff; transition: background .2s, box-shadow .2s; }
+.cv-office:hover { background:rgba(255,255,255,.07); }
+.cv-office-top { grid-area:top; display:flex; align-items:center; gap:9px; min-width:0; }
+.cv-flag { width:20px; height:13.5px; flex-shrink:0; border-radius:2.5px; box-shadow: 0 0 0 1px rgba(255,255,255,.18); }
+.cv-office-city { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14.5px; font-weight:800; letter-spacing:-.01em; }
+.cv-office-dot { width:7px; height:7px; flex-shrink:0; border-radius:50%; background:rgba(255,255,255,.22); transition: background .3s, box-shadow .3s; }
+.cv-office.is-open .cv-office-dot { background:#E9B872; box-shadow: 0 0 0 3px rgba(233,184,114,.18), 0 0 10px rgba(233,184,114,.7); }
+.cv-office-meta { grid-area:meta; padding-left:29px; font-size:12px; font-weight:600; color:rgba(255,255,255,.55); white-space:nowrap; }
+.cv-office-time:not(:empty)::before { content:"·"; margin:0 6px; }
+.cv-office-tel { grid-area:tel; display:inline-flex; align-items:center; gap:7px; font-size:14px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.cv-office-tel svg { width:14px; height:14px; color:#E9B872; }
+@container (max-width:359.98px) {                              /* phones: no room for the role beside the number */
+  .cv-office-tag { display:none; }
+  .cv-office-time:not(:empty)::before { content:none; }
+}
+@container (min-width:400px) and (max-width:519.98px) {
+  .cv-office { grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"top meta tel"; padding:10px 14px; }
+  .cv-office-meta { padding-left:0; }
+  .cv-office-tag { display:none; }
+  .cv-office-time:not(:empty)::before { content:none; }
+}
+@container (min-width:520px) {
+  .cv-offices { grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; padding:0; background:none; box-shadow:none; }
+  .cv-offices li + li { border-top:0; }
+  .cv-office { grid-template-columns:minmax(0,1fr); grid-template-areas:"top" "meta" "tel"; padding:13px 14px; border-radius:16px;
+    background:rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.11); }
+  .cv-office:hover { background:rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(233,184,114,.55); }
+  .cv-office-top .cv-office-dot { margin-left:auto; }
+  .cv-office-meta { padding-left:0; }
+  .cv-office-tel { margin-top:9px; font-size:13.5px; }
+}
+.cv-mail { display:flex; align-items:center; gap:10px; padding:7px 18px 7px 7px; border-radius:999px; background:rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.11); }
+.cv-mail-a { display:inline-flex; flex:1; min-width:0; align-items:center; gap:10px; border-radius:999px; font-size:14.5px; font-weight:700; color:#fff; transition: color .2s; }
+.cv-mail-a:hover { color:#F2CF8E; }
+.cv-ic { display:grid; place-items:center; width:30px; height:30px; flex-shrink:0; border-radius:50%; color:#F2CF8E; background:rgba(233,184,114,.16); }
+.cv-ic svg { width:15px; height:15px; }
+.cv-nda { display:flex; align-items:center; gap:8px; margin-top:auto; padding-top:18px; font-size:13px; font-weight:600; color:rgba(255,255,255,.55); }
+.cv-nda svg { width:15px; height:15px; color:#E9B872; }
+
+/* ---- Form card ---- */
+.cx-form { position:relative; padding:26px 20px 28px; border-radius:20px; background:#fff; box-shadow: 0 30px 60px -40px rgba(0,0,0,.7); }
+@media (min-width:640px) { .cx-form { padding:36px 40px; } }
+.cx-head { margin-bottom:22px; }
+.cx-h { font-size:21px; line-height:1.3; font-weight:800; letter-spacing:-.02em; color:#1E1C1A; }
+.cx-lead { margin-top:8px; font-size:15px; line-height:1.6; color:#5A524C; }
+.cx-lead b { font-weight:700; color:#BC643D; }
+.cx-steps { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.cx-steps li { display:inline-flex; align-items:center; gap:7px; padding:4px 12px 4px 4px; border-radius:999px; font-size:12.5px; font-weight:700;
+  text-transform:capitalize; color:#6B5F55; background:#F6F0E9; }
+.cx-steps span { display:grid; place-items:center; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; color:#fff;
+  background:linear-gradient(135deg,#A9552F,#C97A43); }
+.cx-steps li.is-on { color:#1E1C1A; background:#F8EEDC; box-shadow: inset 0 0 0 1px rgba(212,148,62,.55); }   /* the step the flow animation is on */
+.cx-fields { display:grid; gap:16px; }
+@media (min-width:640px) { .cx-fields { grid-template-columns:1fr 1fr; } .cx-wide { grid-column:1 / -1; } }
+.cx-f label { display:block; margin-bottom:6px; font-size:13.5px; font-weight:700; color:#3B332E; }
+.cx-f b, .cx-consent b { color:#BC643D; }
+.cx-f :is(input, select, textarea) { display:block; width:100%; padding:12px 14px; border:1px solid #E1D7CC; border-radius:12px; background:#FBF8F4;
+  font-size:15px; color:#1E1C1A; outline:none; transition: border-color .2s, box-shadow .2s, background .2s; }
+.cx-f textarea { resize:vertical; min-height:110px; }
+.cx-f textarea::placeholder { color:#A89B8F; }
+.cx-f :is(input, select, textarea):focus { border-color:#BC643D; background:#fff; box-shadow:0 0 0 4px rgba(188,100,61,.12); }
+.cx-f.is-err :is(input, select, textarea) { border-color:#C9532A; background:#FFF8F5; }
+.cx-consent { display:flex; align-items:flex-start; gap:10px; font-size:13px; line-height:1.55; color:#5A524C; text-transform:none; cursor:pointer; }
+.cx-consent input { flex-shrink:0; width:18px; height:18px; margin-top:2px; accent-color:#BC643D; }
+.cx-consent.is-err span { color:#B3471F; }
+.cx-consent a { font-weight:700; color:#A9552F; text-decoration:underline; text-underline-offset:2px; }
+.cx-alert { margin-top:16px; padding:10px 14px; border-radius:10px; font-size:13px; font-weight:600; color:#9A3B1A; background:#FDF0EA; }
+.cx-btn { position:relative; overflow:hidden; display:inline-flex; align-items:center; justify-content:center; gap:8px; margin-top:20px; height:50px; padding:0 30px; border-radius:12px; font-size:15px; font-weight:800; color:#fff;
+  background:linear-gradient(135deg,#A9552F,#BC643D 60%,#C97A43); box-shadow: 0 14px 28px -16px rgba(169,85,47,.95); transition: filter .2s, transform .2s; }
+.cx-btn:hover:not(:disabled) { filter:brightness(1.06); transform:translateY(-1px); }
+.cx-btn:disabled { cursor:progress; opacity:.8; }
+.cx-btn:focus-visible { outline:2px solid #BC643D; outline-offset:3px; }
+.cv-office:focus-visible, .cv-mail-a:focus-visible { outline:2px solid #E9B872; outline-offset:3px; }
+.cx-done { padding:48px 0; text-align:center; }
+.cx-form:has(.cx-done:not([hidden])) { display:grid; align-content:center; }   /* thank-you centred in the card */
+.cx-done-ic { display:inline-grid; place-items:center; width:60px; height:60px; margin-bottom:16px; border-radius:50%;
+  background:linear-gradient(135deg,#A9552F,#C97A43); box-shadow: 0 16px 30px -16px rgba(169,85,47,.95); }
+.cx-done-ic svg { width:28px; height:28px; fill:none; stroke:#fff; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+.cx-done h3 { font-size:26px; font-weight:800; color:#1E1C1A; }
+.cx-done p { margin-top:8px; color:#5A524C; }
+@media (max-width:639px) { .cx-f :is(input, select, textarea) { font-size:16px; } .cx-btn { width:100%; } .cx-steps li { font-size:12px; } }
+
+/* ---- Motion (the styles above are the still state) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .cv-glow { animation: cvDrift 16s ease-in-out infinite alternate; }
+  .cf-fill { transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .4s; }
+  .cf-ok, .cf-sp-glow, .cf-plane, .cf-reply { transition: opacity .3s; }
+  .cf-route, .cf-sp-bg, .cf-sp use { transition: stroke .35s, fill .35s, color .35s; }
+  .cf-snap * { transition:none !important; }
+  .cf-route.is-on { animation: cfFlow .8s linear infinite; }
+  .cf[data-stage="send"] .cf-card { transform: translateY(-3px); }
+  .cf-card { transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+  .cf[data-stage="match"] .cf-ring { animation: cfRipple 1.5s ease-out both; }
+  .cf[data-stage="match"] .cf-ring2 { animation-delay:.4s; }
+  .cf-sp.is-on .cf-sp-glow { animation: cfGlow 2.2s ease-in-out infinite; }
+  .cf[data-stage="done"] .cf-ok circle { animation: cvPop .45s cubic-bezier(.3,1.6,.5,1) both; }
+  .cf[data-stage="done"] .cf-ok path { stroke-dasharray:1 1; animation: cvTick .4s ease-out .2s both; }
+  .cf-cap.is-in { animation: cfCap .45s cubic-bezier(.2,.8,.2,1) both; }
+  .cx-steps li { transition: background .35s, color .35s, box-shadow .35s; }
+  .cx-btn::after { content:""; position:absolute; inset:0; background:linear-gradient(110deg, transparent 35%, rgba(255,255,255,.28) 50%, transparent 65%);
+    transform:translateX(-100%); transition: transform .7s ease; }
+  .cx-btn:hover:not(:disabled)::after { transform:translateX(100%); }
+  .cx-done:not([hidden]) .cx-done-ic { animation: cvPop .5s cubic-bezier(.3,1.5,.5,1) both; }
+  .cx-done:not([hidden]) .cx-done-ic path { stroke-dasharray:1 1; animation: cvTick .5s ease-out .25s both; }
+}
+@keyframes cvDrift { to { transform: translate(120px,-90px) scale(1.15); } }
+@keyframes cvTick { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@keyframes cfFlow { to { stroke-dashoffset:-14.2; } }
+@keyframes cfRipple { 0% { opacity:.9; transform:scale(1); } 100% { opacity:0; transform:scale(1.85); } }
+@keyframes cfGlow { 50% { opacity:.35; transform:scale(1.12); } }
+@keyframes cfCap { from { opacity:0; transform:translateY(4px); } }
+@keyframes cvPop { from { transform:scale(.4); opacity:0; } to { transform:scale(1); opacity:1; } }

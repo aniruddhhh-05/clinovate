@@ -2,11 +2,10 @@
 // bottom of the Clinovate page, and the Contact form's "Area of interest" list.
 // `id` must match the logo symbol in Icons.astro (#logo-<id>).
 // Order (not alphabetical), the same as on the main site: B, M, C, N, H, A.
-// `href`: where a link to the platform goes. Clinovate is this site. Bio360 (bio360.tech, repo aniruddhhh-05/bio360),
-// MolecuLens (moleculens.tech, repo aniruddhhh-05/MolecuLens), Nexigen (nexigen.tech, repo aniruddhhh-05/Nexigen) and
-// HEORvia (heorvia.tech, repo aniruddhhh-05/heorvia) have their own sites. Aurion is not built yet, so its links go to the
-// main site's home page. When a platform moves to its own domain, put that domain here.
-import { ARIPA } from './site.js';
+// `href`: where a link to the platform goes. Clinovate is this site. The others have their own sites: Bio360
+// (bio360.tech, repo aniruddhhh-05/bio360), MolecuLens (moleculens.tech, repo aniruddhhh-05/MolecuLens), Nexigen
+// (nexigen.tech, repo aniruddhhh-05/Nexigen), HEORvia (heorvia.tech, repo aniruddhhh-05/heorvia) and Aurion
+// (aurionask.tech, repo aniruddhhh-05/Aurion). When a platform moves to another domain, put that domain here.
 
 export const platforms = [
   { id: 'bio360', href: 'https://bio360.tech/', name: 'Bio360', tagline: 'Decoding biopharma in real time' },
@@ -14,5 +13,5 @@ export const platforms = [
   { id: 'clinovate', href: '/', name: 'Clinovate', tagline: 'Precision for next-generation clinical trials' },
   { id: 'nexigen', href: 'https://nexigen.tech/', name: 'Nexigen', tagline: 'Connecting molecules, manufacturers and markets' },
   { id: 'heorvia', href: 'https://heorvia.tech/', name: 'HEORvia', tagline: 'Decision pathway for HEOR and value realisation' },
-  { id: 'aurion', href: ARIPA, name: 'Aurion', tagline: 'AI-powered intelligence for modern biopharma' },
+  { id: 'aurion', href: 'https://aurionask.tech/', name: 'Aurion', tagline: 'AI-powered intelligence for modern biopharma' },
 ];

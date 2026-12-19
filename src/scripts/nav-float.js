@@ -9,5 +9,7 @@
   }
   // once per frame at most (Dec 7 perf): reading scrollY inside every raw scroll event could force layout mid-animation
   var ticking=false;
-  window.addEventListener('scroll',function(){ if(!ticking){ ticking=true; requestAnimationFrame(function(){ ticking=false; update(); }); } },{passive:true}); update();
+  window.addEventListener('scroll',function(){ if(!ticking){ ticking=true; requestAnimationFrame(function(){ ticking=false; update(); }); } },{passive:true});
+  // first check in the first frame, where the page is laid out anyway (read now, scrollY lays out the half-loaded page)
+  requestAnimationFrame(update);
 })();

@@ -32,12 +32,17 @@ const ogImage = Astro.site ? new URL('/og-image.png', Astro.site).href : null;
   <script is:inline>document.documentElement.classList.add("js","hx-assemble","hx-explore","hm-render","hm-magnet","hm-morph","sx-a","pl-b","ab-s5")</script>
   <!-- Large screens: the layout is designed at 1920px wide. Above that, the whole page is scaled up proportionally (CSS zoom),
        so a 2560px or 3200px monitor shows the same composition as Full HD instead of a narrow 1440px strip with small text.
-       Below 1920px nothing changes: the normal responsive layout applies. Runs before first paint; no zoom without JS. -->
-  <script is:inline>(function(){var d=document.documentElement,REF=1920,last=0;window.__uiZoom=1;function fit(){var w=d.clientWidth||innerWidth,z=w>REF?Math.round(w/REF*1000)/1000:1;if(z!==last){last=z;d.style.zoom=z===1?'':z;d.style.setProperty('--ui-zoom',z);window.__uiZoom=z;}}fit();addEventListener('resize',fit);})();</script>
+       Below 1920px nothing changes: the normal responsive layout applies. Runs before first paint; no zoom without JS.
+       Performance: the window is only measured (clientWidth) when a media query says it is wider than 1920px. Reading a
+       size makes a phone lay out the whole page on the spot, and this runs on every page load and every resize. -->
+  <script is:inline>(function(){var d=document.documentElement,REF=1920,last=0,wide=matchMedia('(min-width:'+(REF+1)+'px)');window.__uiZoom=1;function fit(){var w=wide.matches?d.clientWidth:0,z=w>REF?Math.round(w/REF*1000)/1000:1;if(z!==last){last=z;d.style.zoom=z===1?'':z;d.style.setProperty('--ui-zoom',z);window.__uiZoom=z;}}fit();addEventListener('resize',function(){if(wide.matches||last!==1)fit();});})();</script>
   <!-- Skeleton loading: holds <main> back (html.sk-wait) until the page is ready. scripts/skeleton.js, inlined after </main>,
        draws the skeleton and releases the page; this part only arms it, and releases the page by itself after 5 s if that
-       script never runs. window.__sk.then(fn) runs fn when the content appears. Nothing is held back without JS. -->
-  <script is:inline>(function(){var d=document.documentElement,s=window.__sk={done:false,q:[],then:function(f){if(s.done)f();else s.q.push(f)}};d.classList.add('sk-wait');s.fs=setTimeout(function(){s.done=true;d.classList.remove('sk-wait');s.q.splice(0).forEach(function(f){try{f()}catch(e){}})},5000)})();</script>
+       script never runs. window.__sk.then(fn) runs fn when the content appears. Nothing is held back without JS.
+       window.__sk.idle(fn) runs fn a moment later, once that content has been painted, each fn in a task of its own: for
+       scripts that measure the layout when they start. Measured while the page is still loading, each such reading makes
+       the browser lay the whole page out again before anything is shown (seconds on a mid-range phone). -->
+  <script is:inline>(function(){var d=document.documentElement,s=window.__sk={done:false,q:[],then:function(f){if(s.done)f();else s.q.push(f)},idle:function(f){s.then(function(){requestAnimationFrame(function(){setTimeout(f,0)})})}};d.classList.add('sk-wait');s.fs=setTimeout(function(){s.done=true;d.classList.remove('sk-wait');s.q.splice(0).forEach(function(f){try{f()}catch(e){}})},5000)})();</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}</title>

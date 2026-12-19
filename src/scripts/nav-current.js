@@ -14,10 +14,12 @@
       for(var k=0;k<spans.length;k++){ if(spans[k][0]<=line && spans[k][1]>line) next=spans[k][2]; }
       if(next===cur) return; cur=next;
       links.forEach(function(l){ var on=l===cur; l.classList.toggle('is-current',on); if(on) l.setAttribute('aria-current','true'); else l.removeAttribute('aria-current'); }); }
-    function remeasure(){ measure(); update(); }
+    // not while the page is still loading (each reading would lay the half-loaded page out on the spot): the first
+    // measuring is queued for once the content has been painted, at the end of this script
+    function remeasure(){ if(window.__sk && !window.__sk.done) return; measure(); update(); }
     window.addEventListener('scroll',function(){ if(!ticking){ ticking=true; requestAnimationFrame(update); } },{passive:true});
     var rz=0; function later(){ clearTimeout(rz); rz=setTimeout(remeasure,150); }
     window.addEventListener('resize',later); window.addEventListener('load',remeasure);
     if('ResizeObserver' in window) new ResizeObserver(later).observe(document.body);
-    remeasure();
+    (window.__sk && window.__sk.idle || setTimeout)(remeasure);   // first measured once the page has been painted (BaseLayout)
   })();

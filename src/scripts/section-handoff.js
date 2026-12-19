@@ -11,7 +11,8 @@
   // under the nav: sections with something pinned there). Sections taller than 1.6 screens skip the fall-back.
   // Sections holding a dark card skip the dissolve and the fall-back (found by the script: see "Dark cards" below).
   // Positions are measured once (load / resize / page-height change); the scroll handler only compares numbers.
-  // Off on phones and tablets and for prefers-reduced-motion.
+  // Off on phones and tablets and for prefers-reduced-motion: there the overlays are not even added, and nothing is
+  // measured. The first measuring waits until the page has been painted (window.__sk.idle, BaseLayout).
   (function(){
     var mq=window.matchMedia('(min-width:1024px) and (prefers-reduced-motion: no-preference)');
     var NAV=62;   // lower edge of the floating nav, layout px
@@ -70,29 +71,34 @@
 
     // Performance: every section is read first and written after. Writing to one section between reads of the next
     // made the browser restyle the whole page once per section while the page was loading.
-    var found=secs.map(function(s){
-      var kids=[].filter.call(s.children, function(c){ return !/^(SCRIPT|STYLE)$/.test(c.tagName) && !c.classList.contains('sx-dim'); });
-      var body=kids.length===1 ? kids[0] : null;
-      return { s:s, body:body, rgb:s.getAttribute('data-handoff')==='plain' ? null : veilColour(s, body) };
-    });
-    var items=found.map(function(f){
-      var s=f.s, body=f.body, rgb=f.rgb;
-      var clip=document.createElement('div'); clip.className='sh-clip'; clip.setAttribute('aria-hidden','true');
-      if(rgb){
-        s.style.setProperty('--sh-bg','rgb('+rgb.join(',')+')');
-        var veil=document.createElement('div'); veil.className='sh-veil'; clip.appendChild(veil);
-      }
-      var seam=document.createElement('div'); seam.className='sh-seam'; clip.appendChild(seam);
-      s.appendChild(clip);
-      // the fall-back moves the section's one content wrapper; left alone if that wrapper has its own entrance motion
-      if(body && !body.hasAttribute('data-reveal') && !body.hasAttribute('data-hero') && !body.classList.contains('sx-i')) body.classList.add('sh-body'); else body=null;
-      return { el:s, body:body, top:0, bottom:0, p:-1, on:false, dark:false };
-    });
+    var items=null;
+    function setup(){
+      var found=secs.map(function(s){
+        var kids=[].filter.call(s.children, function(c){ return !/^(SCRIPT|STYLE)$/.test(c.tagName) && !c.classList.contains('sx-dim'); });
+        var body=kids.length===1 ? kids[0] : null;
+        return { s:s, body:body, rgb:s.getAttribute('data-handoff')==='plain' ? null : veilColour(s, body) };
+      });
+      items=found.map(function(f){
+        var s=f.s, body=f.body, rgb=f.rgb;
+        var clip=document.createElement('div'); clip.className='sh-clip'; clip.setAttribute('aria-hidden','true');
+        if(rgb){
+          s.style.setProperty('--sh-bg','rgb('+rgb.join(',')+')');
+          var veil=document.createElement('div'); veil.className='sh-veil'; clip.appendChild(veil);
+        }
+        var seam=document.createElement('div'); seam.className='sh-seam'; clip.appendChild(seam);
+        s.appendChild(clip);
+        // the fall-back moves the section's one content wrapper; left alone if that wrapper has its own entrance motion
+        if(body && !body.hasAttribute('data-reveal') && !body.hasAttribute('data-hero') && !body.classList.contains('sx-i')) body.classList.add('sh-body'); else body=null;
+        return { el:s, body:body, top:0, bottom:0, p:-1, on:false, dark:false };
+      });
+    }
 
     var vh=0, ticking=false;
     function measure(){
-      var y=window.scrollY, on=mq.matches; vh=window.innerHeight;
+      var on=mq.matches;
       if(!on) return;   // phones, tablets, reduced motion: update() keeps every section at rest, no positions needed
+      if(!items) setup();
+      var y=window.scrollY; vh=window.innerHeight;
       // all reads first (one layout), then all writes; .sh-dark / .sh-recede / --sh-h change no section's size
       var read=items.map(function(it){
         // looked for again on each measure until found: some cards are only put on the page after it has loaded
@@ -105,7 +111,8 @@
     }
     function update(){
       ticking=false;
-      var on=mq.matches, y=window.scrollY, z=window.__uiZoom||1, nav=NAV*z, V=Math.max(1, vh-nav);
+      if(!items) return;
+      var on=mq.matches, y=on ? window.scrollY : 0, z=window.__uiZoom||1, nav=NAV*z, V=Math.max(1, vh-nav);
       items.forEach(function(it){
         var over=nav-(it.top-y), left=it.bottom-y;                       // px the top is above the nav; px of the section still below the top of the screen
         var p=on && left>0 ? Math.max(0, Math.min(1, over/V, (vh-left)/V)) : 0;
@@ -116,11 +123,13 @@
         it.el.style.setProperty('--sy', (over/z).toFixed(1)+'px');
       });
     }
-    function remeasure(){ measure(); update(); }
+    // not while the page is still loading (each reading would lay the half-loaded page out on the spot): the first
+    // measuring is queued for once the content has been painted, at the end of this script
+    function remeasure(){ if(window.__sk && !window.__sk.done) return; measure(); update(); }
     window.addEventListener('scroll', function(){ if(!ticking){ ticking=true; requestAnimationFrame(update); } }, {passive:true});
     var rz=0; function later(){ clearTimeout(rz); rz=setTimeout(remeasure,150); }
     window.addEventListener('resize', later); window.addEventListener('load', remeasure);
     if(mq.addEventListener) mq.addEventListener('change', remeasure);
     if('ResizeObserver' in window) new ResizeObserver(later).observe(document.body);
-    remeasure();
+    (window.__sk && window.__sk.idle || setTimeout)(remeasure);
   })();

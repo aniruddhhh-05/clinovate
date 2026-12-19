@@ -8,10 +8,11 @@
 // The skeleton is drawn from the real layout of the screen the visitor is looking at, so it fits every page and every
 // screen size without a hand-made copy per page, and nothing jumps when the content takes over.
 //
-// Timing: the skeleton is drawn at once, but stays invisible for a moment and then fades in (a CSS transition with a
-// delay, so it appears on time even while the page's scripts keep the browser busy). A page that is ready before it has
-// faded in (FADE_IN ms) never shows it: no flash on fast or cached loads. Once seen it stays at least MIN_SHOWN ms, and
-// it never holds the page longer than CAP ms. A click or key press ends it at once.
+// Timing: the skeleton is drawn in the browser's first frame, when it lays the page out anyway (drawing it earlier, while
+// the page is still being read, cost a layout of its own: seconds on a phone). It stays invisible for a moment and then
+// fades in (a CSS transition with a delay, so it appears on time even while the page's scripts keep the browser busy).
+// A page that is ready before it has faded in (FADE_IN ms) never shows it: no flash on fast or cached loads. Once seen it
+// stays at least MIN_SHOWN ms, and it never holds the page longer than CAP ms. A click or key press ends it at once.
 // Review: add ?skeleton (6 s) or ?skeleton=20 (seconds) to any page address to hold it; scrolling redraws it for the
 // part of the page on screen.
 //
@@ -67,17 +68,24 @@
       Promise.all(want.map(function(f){ return document.fonts.load(f,'Aa'); })).then(function(){ return document.fonts.ready; }).then(done, done);
     });
   }
-  // Pictures: only those on the screen right now; the rest load as they are scrolled to.
+  // Pictures: only those on the screen right now; the rest load as they are scrolled to. Which ones are on screen is
+  // asked of an IntersectionObserver, which answers once the browser has laid the page out anyway: measuring them here
+  // would make it lay out the half-loaded page on the spot.
   function watchImages(){
-    var vh=window.innerHeight, left=0;
-    [].forEach.call(main.querySelectorAll('img'), function(im){
-      if(im.complete) return;
-      var r=im.getBoundingClientRect(); if(!(r.width>0 && r.bottom>0 && r.top<vh)) return;
-      left++;
-      function one(){ im.removeEventListener('load', one); im.removeEventListener('error', one); if(--left<=0){ ready.img=true; check(); } }
-      im.addEventListener('load', one); im.addEventListener('error', one);
+    var ims=[].filter.call(main.querySelectorAll('img'), function(im){ return !im.complete; });
+    if(!ims.length || !('IntersectionObserver' in window)){ ready.img=true; return; }
+    var io=new IntersectionObserver(function(es){
+      io.disconnect();
+      var left=0;
+      es.forEach(function(e){
+        var im=e.target; if(!e.isIntersecting || im.complete || !(e.boundingClientRect.width>0)) return;
+        left++;
+        function one(){ im.removeEventListener('load', one); im.removeEventListener('error', one); if(--left<=0){ ready.img=true; check(); } }
+        im.addEventListener('load', one); im.addEventListener('error', one);
+      });
+      if(!left){ ready.img=true; check(); }
     });
-    if(!left) ready.img=true;
+    ims.forEach(function(im){ io.observe(im); });
   }
 
   // ---- drawing -------------------------------------------------------------------------------------------------
@@ -209,7 +217,7 @@
     layer=document.createElement('div'); layer.className='sk'; layer.setAttribute('aria-hidden','true');
     document.body.appendChild(layer);
     build();
-    void layer.offsetWidth; layer.classList.add('is-on'); shownAt=Date.now();
+    getComputedStyle(layer).opacity; layer.classList.add('is-on'); shownAt=Date.now();   // style the layer unseen first, so the fade runs
     window.addEventListener('scroll', redraw, { passive:true }); window.addEventListener('resize', redraw);
   }
 
@@ -220,7 +228,7 @@
     if(!ready.dom) document.addEventListener('DOMContentLoaded', function(){ ready.dom=true; redraw(); check(); });
     window.addEventListener('load', function(){ ready.dom=true; ready.img=true; redraw(); check(); });
     window.addEventListener('keydown', cutShort, true); window.addEventListener('pointerdown', cutShort, true);
-    show();
+    raf=requestAnimationFrame(function(){ raf=0; try{ show(); }catch(e){ finish(); } });   // the first frame (finish() cancels it on a page that is ready sooner)
     capT=setTimeout(finish, CAP+hold);
     clearTimeout(S.fs);          // this script has taken over: its own limit (CAP) replaces the <head> safety release
     if(hold) setTimeout(check, hold+20);

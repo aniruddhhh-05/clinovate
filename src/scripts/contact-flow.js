@@ -25,13 +25,14 @@ function init(root) {
   let gen = 0;            // bumped to cancel whatever sequence is running
   let mode = 'demo';      // demo | live (following the form) | sent
   let pick = 1;           // the specialist matched this round
-  let visible = false, idle = 0;
+  let visible = false, idle = 0, played = false;
 
   const wait = (ms, g) => new Promise((res, rej) => setTimeout(() => (g === gen ? res() : rej(STOP)), ms));
   const setFill = (i, f) => fills[i]?.style.setProperty('--f', String(f));
 
   // Step: data-stage drives the CSS; the caption and the form's step pills follow
-  function stage(s) {
+  // quiet: at start-up, without restarting the caption's entrance (that needs a layout on the spot)
+  function stage(s, quiet) {
     root.dataset.stage = s;
     const n = s === 'match' ? 1 : s === 'touch' || s === 'done' ? 2 : 0;
     formSteps.forEach((li, i) => li.classList.toggle('is-on', i === n));
@@ -39,14 +40,18 @@ function init(root) {
     cap.dataset.n = String(n);
     capN.textContent = String(n + 1);
     capT.textContent = STEPS[n];
+    if (quiet) { cap.classList.add('is-in'); return; }
     cap.classList.remove('is-in'); void cap.offsetWidth; cap.classList.add('is-in');
   }
-  function reset() {
+  // first: at start-up. The transitions come back two frames later instead of after a layout forced on the spot, which
+  // on a phone meant laying out the whole half-loaded page.
+  function reset(first) {
     root.classList.add('cf-snap');           // no transitions while clearing
     fills.forEach((_, i) => setFill(i, 0));
     sps.forEach((s) => s.classList.remove('is-on', 'is-scan'));
     [out, back, ...spokes].forEach((p) => p.classList.remove('is-on'));
     plane.classList.remove('is-on'); reply.classList.remove('is-on');
+    if (first) { requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('cf-snap'))); return; }
     void root.offsetWidth;
     root.classList.remove('cf-snap');
   }
@@ -107,14 +112,14 @@ function init(root) {
       root.classList.add('is-out'); await wait(450, g); root.classList.remove('is-out');
     }
   }
-  const startDemo = () => { const g = ++gen; demo(g).catch(caught); };
-  const finished = () => { reset(); fills.forEach((_, i) => setFill(i, 1)); spokes[pick].classList.add('is-on'); sps[pick].classList.add('is-on'); stage('done'); };
+  const startDemo = () => { const g = ++gen; played = true; demo(g).catch(caught); };
+  const finished = (first) => { reset(first); fills.forEach((_, i) => setFill(i, 1)); spokes[pick].classList.add('is-on'); sps[pick].classList.add('is-on'); stage('done', first); };
 
   // Following the form: one line per field; the message line fills with its length
   const follow = () => fields.forEach((el, i) => setFill(i, !el ? 0 : i === 3 ? Math.min(1, el.value.trim().length / 80) : el.value.trim() ? 1 : 0));
   const empty = () => fields.every((el) => !el || !el.value.trim());
 
-  if (reduce) finished(); else { reset(); stage('compose'); }
+  if (reduce) finished(true); else { reset(true); stage('compose', true); }
 
   if (form) {
     form.addEventListener('focusin', () => {
@@ -147,7 +152,7 @@ function init(root) {
   if (!reduce) new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     if (mode !== 'demo') return;
-    if (visible) startDemo(); else { gen++; reset(); stage('compose'); }
+    if (visible) startDemo(); else { gen++; if (played) { reset(); stage('compose'); } }   // not yet played: already at the start
   }, { threshold: 0.2 }).observe(root);
 }
 

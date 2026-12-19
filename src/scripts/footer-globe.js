@@ -2,10 +2,20 @@
 // offices. Whichever office faces the front is highlighted (pulse, pin and city label) and its address card shown;
 // the US / UK / IN chips spin the globe to that office. Only animates while the footer is on screen.
 // Reduced motion: no spin; the chips switch offices instantly.
-import { LAND } from '../data/globe-land.js';
-
+// Performance: nothing starts with the page. The globe and its land data (data/globe-land.js, loaded on demand) are only
+// fetched and set up when the footer comes within about a screen of view; the first office's card is already on in the
+// markup, so the footer reads correctly before that.
 (function(){
   var cv=document.getElementById('ft2-globe'); if(!cv || !cv.getContext) return;
+  var started=false;
+  function boot(){ if(started) return; started=true; import('../data/globe-land.js').then(function(m){ globe(cv, m.LAND); }); }
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ io.disconnect(); boot(); } },{rootMargin:'900px 0px'});
+    io.observe(cv);
+  } else boot();
+})();
+
+function globe(cv, LAND){
   // Order must match `offices` in Footer.astro
   var OFFICES=[{lat:29.62,lon:-95.63,city:'Sugar Land, TX'},{lat:51.58,lon:-0.34,city:'Harrow, London'},{lat:17.44,lon:78.39,city:'Hyderabad'}];
   var ctx=cv.getContext('2d'), root=cv.closest('footer'),
@@ -105,4 +115,4 @@ import { LAND } from '../data/globe-land.js';
   if('IntersectionObserver' in window){
     new IntersectionObserver(function(es){ visible=es[0].isIntersecting; if(visible) start(); },{rootMargin:'100px'}).observe(cv);
   } else { visible=true; start(); }
-})();
+}

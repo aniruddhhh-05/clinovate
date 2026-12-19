@@ -16,9 +16,11 @@
       secs.forEach(function(s){ io.observe(s); });
     } else secs.forEach(function(s){ s.classList.add('sx-in'); });
     function mode(){ return root.classList.contains('sx-b')?'b':root.classList.contains('sx-c')?'c':root.classList.contains('sx-d')?'d':root.classList.contains('sx-a')?'a':''; }
-    function stickTops(){ var vh=window.innerHeight/(window.__uiZoom||1);   // layout px, like offsetHeight (page zoom on large monitors)
+    // Performance: the window and the sections are only measured in the modes that use them (b, c, d). Mode a, the one on
+    // the site, needs no positions, and on a phone each reading made the browser lay the half-loaded page out on the spot.
+    function stickTops(){ var m=mode(), vh=m==='b' ? window.innerHeight/(window.__uiZoom||1) : 0;   // layout px, like offsetHeight (page zoom on large monitors)
       secs.forEach(function(s){
-      if(mode()!=='b'){ s.style.top=''; return; }
+      if(m!=='b'){ s.style.top=''; return; }
       var top=Math.min(0, vh - s.offsetHeight);
       // About's timeline must reach 03 before the section pins, so pin it a little later
       var list=s.querySelector('.ab-a-list');
@@ -26,7 +28,7 @@
         var nodeInSec=nr.top-sr.top+nr.height/2; top=Math.min(top, vh*0.55 - nodeInSec - 24); }
       s.style.top=top+'px'; }); }
     var ticking=false;
-    function update(){ ticking=false; var m=mode(), vh=window.innerHeight; if(reduce) return;
+    function update(){ ticking=false; var m=mode(); if(reduce || !/^[bcd]$/.test(m)) return; var vh=window.innerHeight;
       secs.forEach(function(s,si){ var r=s.getBoundingClientRect();
         if(m==='c'){ var t=Math.max(0,Math.min(1,(vh - r.top)/(vh*0.65))); s.style.setProperty('--sxp', si===0?1:t.toFixed(3)); }
         if(m==='d'){ var q=(r.top + r.height/2 - vh/2)/vh; s.style.setProperty('--sxq', Math.max(-1.2,Math.min(1.2,q)).toFixed(3)); }

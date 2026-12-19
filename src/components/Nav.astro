@@ -1,52 +1,74 @@
 ---
-// Site header. Two states (scripts/nav-float.js):
-//  - at the top of the page: full-width bar;
-//  - once scrolled: a slightly shorter full-width bar with a shadow.
-// On the main site the bar's button is Login at the top and "Request a Demo" once scrolled. The Clinovate site has no Login
-// for now, so its bar has only "Request a Demo" (.nav-cta-solo, nav.css): always shown on tablets and desktops; on phones
-// under 480px it appears once scrolled, where the ARP mark takes the full logo's place so the button fits. The mobile
-// menu has it too.
-// On the Clinovate site, the logo and every menu link (Products, About Us, Reports, Daily Insights, Careers, Contact)
-// go to the main Aripa site (data/site.js). "Request a Demo" stays here: it lands on this page's Contact form.
-import { ARIPA } from '../data/site.js';
-const DEMO = '/#contact';
+// Site header: this site's own navbar. Its words, links and products list are in data/nav.js; this file is the same
+// on all six product sites.
+// Two states (scripts/nav-float.js): at the top of the page a full-width bar; once scrolled a slightly shorter bar with
+// a shadow.
+//  - Logo: the product's own lockup (public/brand), back to the top of this page.
+//  - Links: this page's sections (scripts/nav-current.js marks the one in view). Written "/#id" so they also work from
+//    the 404 and thank-you pages.
+//  - Products: opens the list of Aripa apps (scripts/nav-products.js); the others open their own sites in a new tab.
+//  - "Request a Demo": this page's Contact form, with this product picked. No Login for now.
+// Under 1024px (1280px with a long list of links, NAV.wide) the links move into the menu button's panel. On phones
+// under 480px the full logo and the button don't both fit: the bar shows the logo at the top and, once scrolled, the
+// product's mark with the button (nav.css).
+import { NAV } from '../data/nav.js';
 import '../styles/nav.css';
+const { name, logo, mark, links, contact, products, mobileTitle, interest, wide } = NAV;
+const at = (hash) => `/${hash}`;
+const DEMO = '/#contact';
+const TOP = '/#top';
 ---
 <header class="site-nav sticky top-0 z-50" data-nav>
   <div class="nav-shell">
-    <nav class="mx-auto flex h-[72px] max-w-container items-center justify-between gap-6 px-6 lg:px-10 xl:px-14 2xl:px-16 xl:grid xl:grid-cols-[1fr_auto_1fr]">
-      <a href={ARIPA} aria-label="Aripa Connect home" class="nav-brand justify-self-start"><img src="/brand/aripa-logo-dark.webp" width="440" height="98" alt="Aripa Connect" class="nav-word h-8 w-auto sm:h-10" /><img src="/brand/aripa-mark-light.webp" width="300" height="193" alt="" class="nav-mark" decoding="async" /></a>
+    <nav class:list={['mx-auto flex h-[72px] max-w-container items-center justify-between gap-6 px-6 lg:px-10 xl:px-14 2xl:px-16', !wide && 'xl:grid xl:grid-cols-[1fr_auto_1fr]']} aria-label="Primary navigation">
+      <a href={TOP} aria-label={name} class="nav-brand justify-self-start"><img src={logo.src} width={logo.width} height={logo.height} alt={logo.alt} class="nav-word" /><img src={mark.src} width={mark.width} height={mark.height} alt="" class="nav-mark" decoding="async" /></a>
 
-      <ul class="nav-links hidden items-center gap-6 text-[14px] font-medium text-white/80 lg:flex xl:gap-8">
-        <li><a href={`${ARIPA}/#platforms`} class="nav-link">Products</a></li>
-        <li><a href={`${ARIPA}/about`} class="nav-link">About Us</a></li>
-        <li><a href={`${ARIPA}/reports`} class="nav-link">Reports</a></li>
-        <li><a href={`${ARIPA}/daily-insights`} class="nav-link">Daily Insights</a></li>
-        <li><a href={`${ARIPA}/careers`} class="nav-link">Careers</a></li>
-        <li><a href={`${ARIPA}/contact`} class="nav-link">Contact</a></li>
+      <ul class:list={['nav-links hidden items-center gap-6 text-[14px] font-medium text-white/80', wide ? 'xl:flex' : 'lg:flex xl:gap-8']}>
+        {links.map((l) => <li><a href={at(l.href)} class="nav-link">{l.label}</a></li>)}
+        <li class="pnav-prod" data-nav-products>
+          <button type="button" class="nav-link pnav-prod-btn" aria-expanded="false" aria-controls="nav-products">{products.label}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div id="nav-products" class="pnav-menu">
+            {products.title && <p class="pnav-menu-title">{products.title}</p>}
+            <ul>
+              {products.items.map((p) => (
+                <li>
+                  <a href={p.current ? TOP : p.href} class:list={['pnav-app', p.current && 'is-current']} aria-current={p.current ? 'page' : undefined} target={p.current ? undefined : '_blank'} rel={p.current ? undefined : 'noopener'}>
+                    <span class="pnav-app-name">{p.name}{p.current && products.badge && <span class="pnav-badge">{products.badge}</span>}</span>
+                    {p.desc && <span class="pnav-app-desc">{p.desc}</span>}
+                    {!p.current && <svg class="icon pnav-app-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+        {contact && <li><a href={DEMO} class="nav-link">{contact}</a></li>}
       </ul>
 
       <div class="flex items-center justify-end gap-3">
         <div class="nav-cta">
-          <a href={DEMO} class="nav-login nav-cta-demo nav-cta-solo nocap"><span>Request a Demo</span></a>
+          <a href={DEMO} data-cf-interest={interest} class="nav-login nav-cta-demo nav-cta-solo nocap"><span>Request a Demo</span></a>
         </div>
-        <button id="menu-btn" type="button" class="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white lg:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+        <button id="menu-btn" type="button" class:list={['flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white', wide ? 'xl:hidden' : 'lg:hidden']} aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
           <svg class="icon h-5 w-5" viewBox="0 0 24 24"><path id="menu-icon" d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
       </div>
     </nav>
-    <div id="mobile-menu" class="hidden border-t border-white/10 lg:hidden">
-      <ul class="mx-auto flex max-w-container flex-col px-6 py-4 text-base font-medium text-white/85">
-        <li><a href={`${ARIPA}/#platforms`} class="block py-3">Products</a></li>
-        <li><a href={`${ARIPA}/about`} class="block py-3">About Us</a></li>
-        <li><a href={`${ARIPA}/reports`} class="block py-3">Reports</a></li>
-        <li><a href={`${ARIPA}/daily-insights`} class="block py-3">Daily Insights</a></li>
-        <li><a href={`${ARIPA}/careers`} class="block py-3">Careers</a></li>
-        <li><a href={`${ARIPA}/contact`} class="block py-3">Contact</a></li>
-        <li class="pt-3">
-          <a href={DEMO} class="nocap block rounded-lg bg-copper-cta py-3 text-center text-sm font-semibold text-white">Request a Demo</a>
-        </li>
-      </ul>
+    <div id="mobile-menu" class:list={['pnav-m hidden border-t border-white/10', wide ? 'xl:hidden' : 'lg:hidden']}>
+      <div class="mx-auto max-w-container px-6 pb-5 pt-2">
+        {mobileTitle && <p class="pnav-m-title">{mobileTitle}</p>}
+        <ul class="flex flex-col text-base font-medium text-white/85">
+          {links.map((l) => <li><a href={at(l.href)} class="block py-3">{l.label}</a></li>)}
+          {contact && <li><a href={DEMO} class="block py-3">{contact}</a></li>}
+        </ul>
+        <p class="pnav-m-title">{products.mobileTitle || products.label}</p>
+        <ul class="pnav-m-apps">
+          {products.items.map((p) => (
+            <li><a href={p.current ? TOP : p.href} class:list={['pnav-m-app', p.current && 'is-current']} aria-current={p.current ? 'page' : undefined} target={p.current ? undefined : '_blank'} rel={p.current ? undefined : 'noopener'}><span>{p.name}</span>{p.current && products.badge && <span class="pnav-badge">{products.badge}</span>}</a></li>
+          ))}
+        </ul>
+        <a href={DEMO} data-cf-interest={interest} class="nocap mt-5 block rounded-lg bg-copper-cta py-3 text-center text-sm font-semibold text-white">Request a Demo</a>
+      </div>
     </div>
   </div>
 </header>

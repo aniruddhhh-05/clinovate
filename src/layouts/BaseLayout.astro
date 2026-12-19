@@ -54,7 +54,10 @@ const ogImage = Astro.site ? new URL('/og-image.png', Astro.site).href : null;
   {ogImage && <meta property="og:image:height" content="630" />}
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#4C4540" />
-  <link rel="icon" type="image/png" href="/favicon.png" />
+  <!-- this product's mark on the nav bar's taupe (public/favicon.*, apple-touch-icon.png) -->
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
   <!-- Typography: Fraunces for page and section headings (h1, h2); Plus Jakarta Sans for UI and body.
        Served from this site (styles/fonts.css, public/fonts). The files the first screen uses are fetched straight
@@ -78,6 +81,7 @@ const ogImage = Astro.site ? new URL('/og-image.png', Astro.site).href : null;
     import '../scripts/mobile-menu.js';
     import '../scripts/nav-float.js';
     import '../scripts/nav-current.js';
+    import '../scripts/nav-products.js';
     import '../scripts/section-transitions.js';
     import '../scripts/section-handoff.js';
     import '../scripts/motion.js';

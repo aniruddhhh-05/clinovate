@@ -30,13 +30,15 @@ npm run preview   # serve dist/ locally
 | `src/pages/index.astro` | The Clinovate page (the site's home page), with its module picker and source links |
 | `src/data/clinovate.js` | All of the page's text, word for word from Clinovate's original landing page |
 | `src/styles/clinovate.css` | Clinovate-only styles (`cv-*`); shared ones are in `pages.css` and `global.css` |
-| `src/data/site.js` | The main Aripa site's address. The menu, footer and chatbot link back to it |
+| `src/data/nav.js` | The navbar's words: its links and Products list, from Clinovate's original navbar (the bar itself, `src/components/Nav.astro`, is the same on all six product sites) |
+| `src/data/site.js` | The main Aripa site's address. The footer and chatbot link back to it |
 | `src/data/platforms.js` | Where each of the six platforms links to from this site |
 | `src/data/dashboard.js` | Whether a dashboard is present (`public/clinovate/dashboard/`, `dev` only) |
 | `src/pages/thank-you.astro` | Where the contact form lands once an inquiry is sent |
 
-The menu, footer, contact form, chatbot and theme come from the main Aripa site. When they change there, copy the
-change here too. Every "Request a demo" on the page lands on its Contact section with Clinovate picked.
+The footer, contact form, chatbot and theme come from the main Aripa site. When they change there, copy the change
+here too. The navbar and favicon are Clinovate's own (logo and mark in `public/brand`, `public/favicon.*`,
+`public/apple-touch-icon.png`). Every "Request a demo" on the page lands on its Contact section with Clinovate picked.
 
 ## A dashboard, later
 

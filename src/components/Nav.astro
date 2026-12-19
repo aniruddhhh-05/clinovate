@@ -8,8 +8,8 @@
 //    the 404 and thank-you pages.
 //  - Products: opens the list of Aripa apps (scripts/nav-products.js); the others open their own sites in a new tab.
 //  - "Request a Demo": this page's Contact form, with this product picked. No Login for now.
-// Under 1024px (1280px with a long list of links, NAV.wide) the links move into the menu button's panel. On phones
-// under 480px the full logo and the button don't both fit: the bar shows the logo at the top and, once scrolled, the
+// Under 1024px (1100px for a long row of links, NAV.wide) the links move into the menu button's panel; up to 1280px
+// the row is set smaller to fit (nav.css). On phones under 480px the full logo and the button don't both fit: the bar shows the logo at the top and, once scrolled, the
 // product's mark with the button (nav.css).
 import { NAV } from '../data/nav.js';
 import '../styles/nav.css';
@@ -20,10 +20,10 @@ const TOP = '/#top';
 ---
 <header class="site-nav sticky top-0 z-50" data-nav>
   <div class="nav-shell">
-    <nav class:list={['mx-auto flex h-[72px] max-w-container items-center justify-between gap-6 px-6 lg:px-10 xl:px-14 2xl:px-16', !wide && 'xl:grid xl:grid-cols-[1fr_auto_1fr]']} aria-label="Primary navigation">
+    <nav class="mx-auto flex h-[72px] max-w-container items-center justify-between gap-6 px-6 lg:px-10 xl:px-14 2xl:px-16 xl:grid xl:grid-cols-[1fr_auto_1fr]" aria-label="Primary navigation">
       <a href={TOP} aria-label={name} class="nav-brand justify-self-start"><img src={logo.src} width={logo.width} height={logo.height} alt={logo.alt} class="nav-word" /><img src={mark.src} width={mark.width} height={mark.height} alt="" class="nav-mark" decoding="async" /></a>
 
-      <ul class:list={['nav-links hidden items-center gap-6 text-[14px] font-medium text-white/80', wide ? 'xl:flex' : 'lg:flex xl:gap-8']}>
+      <ul class:list={['nav-links hidden items-center font-medium text-white/80', wide ? 'min-[1100px]:flex' : 'lg:flex']}>
         {links.map((l) => <li><a href={at(l.href)} class="nav-link">{l.label}</a></li>)}
         <li class="pnav-prod" data-nav-products>
           <button type="button" class="nav-link pnav-prod-btn" aria-expanded="false" aria-controls="nav-products">{products.label}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -49,12 +49,12 @@ const TOP = '/#top';
         <div class="nav-cta">
           <a href={DEMO} data-cf-interest={interest} class="nav-login nav-cta-demo nav-cta-solo nocap"><span>Request a Demo</span></a>
         </div>
-        <button id="menu-btn" type="button" class:list={['flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white', wide ? 'xl:hidden' : 'lg:hidden']} aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+        <button id="menu-btn" type="button" class:list={['flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white', wide ? 'min-[1100px]:hidden' : 'lg:hidden']} aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
           <svg class="icon h-5 w-5" viewBox="0 0 24 24"><path id="menu-icon" d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
       </div>
     </nav>
-    <div id="mobile-menu" class:list={['pnav-m hidden border-t border-white/10', wide ? 'xl:hidden' : 'lg:hidden']}>
+    <div id="mobile-menu" class:list={['pnav-m hidden border-t border-white/10', wide ? 'min-[1100px]:hidden' : 'lg:hidden']}>
       <div class="mx-auto max-w-container px-6 pb-5 pt-2">
         {mobileTitle && <p class="pnav-m-title">{mobileTitle}</p>}
         <ul class="flex flex-col text-base font-medium text-white/85">

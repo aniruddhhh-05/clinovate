@@ -1,0 +1,29 @@
+---
+// Section rail (desktop), as on the main site's home page: a thin track in the left margin with one stop per section.
+// The copper fill follows the scroll position, the stop for the section in view is marked and named beside the track,
+// and each stop jumps to its section. Hovering or tabbing into the rail opens the section names.
+// stops: [{ id, label }] in page order; id is the section's id on the page.
+import '../styles/section-rail.css';
+interface Props { stops: { id: string; label: string }[] }
+const { stops } = Astro.props;
+---
+<nav class="srail" aria-label="On this page" data-srail>
+  <div class="srail-body">
+    <p class="srail-now" aria-hidden="true"><span data-srail-now>{stops[0].label}</span></p>
+    <span class="srail-panel" aria-hidden="true"></span>
+    <span class="srail-track" aria-hidden="true"><i></i></span>
+    <ol class="srail-list">
+      {stops.map((s, k) => (
+        <li>
+          <a href={`#${s.id}`} class:list={['srail-stop', { 'is-now': k === 0 }]} aria-current={k === 0 ? 'location' : undefined}>
+            <span class="srail-dot" aria-hidden="true"></span><span class="srail-name">{s.label}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</nav>
+
+<script>
+  import '../scripts/section-rail.js';
+</script>

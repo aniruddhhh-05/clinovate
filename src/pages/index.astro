@@ -12,6 +12,9 @@ import Contact from '../components/sections/Contact.astro';
 import { cvHero, cvSoa, cvAbout, cvActs, cvModules, cvFeatures, cvQtl, cvRecruit, cvReport, cvTeams, cvRuns, cvCta } from '../data/clinovate.js';
 import '../styles/pages.css';
 import '../styles/clinovate.css';
+// after the page's styles: imported before them, it moved this page's built CSS (clinovate.css, with the rail's) ahead of
+// the shared pages.css, so pages.css won ties it should lose (the hero stats' padding, for one)
+import SectionRail from '../components/SectionRail.astro';
 
 const pad = (n) => String(n).padStart(2, '0');
 // a value's position on a limit bar, as a percentage of the bar
@@ -20,8 +23,24 @@ const pct = (v, max) => Math.min(100, Math.max(0, (v / max) * 100)).toFixed(1);
 const srcId = Object.fromEntries(cvReport.sources.map((s) => [s.tag, `cv-src-${s.id}`]));
 // the funnel's bars shorten step by step, as in the original (they are not to scale)
 const funnelBar = [100, 84, 70, 56, 46];
+// the section rail's stops (desktop): the hero, each section, Contact; names from the nav where it has one
+const rail = [
+  { id: 'hero', label: 'Overview' },
+  { id: 'platform', label: 'Platform' },
+  { id: 'how-it-works', label: 'Workflow' },
+  { id: 'six-modules', label: 'Six Modules' },
+  { id: 'features', label: 'Features' },
+  { id: 'qtl', label: 'QTL' },
+  { id: 'recruitment-arithmetic', label: 'Recruitment' },
+  { id: 'insights', label: 'Insights' },
+  { id: 'team-impact', label: 'Teams' },
+  { id: 'intelligence', label: 'Intelligence' },
+  { id: 'final-cta', label: 'Get Started' },
+  { id: 'contact', label: 'Contact' },
+];
 ---
 <BaseLayout title="Clinovate · Aripa Connect" description="Clinovate models trial design, feasibility, recruitment and reporting against registered trials, submitted evidence and your own operational data.">
+<SectionRail slot="rail" stops={rail} />
 
 <!-- Hero: fills the first screen below the nav (pages.css, .pg-hero-fill); the draft schedule card beside the copy, the
      four stats at its foot -->
@@ -110,7 +129,7 @@ const funnelBar = [100, 84, 70, 56, 46];
 </section>
 
 <!-- What Clinovate is: the idea, beside what it is not -->
-<section id="platform">
+<section id="platform" class="pg-screen">
   <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
     <div class="cv-wrap">
       <div class="cv-head">
@@ -160,10 +179,10 @@ const funnelBar = [100, 84, 70, 56, 46];
 </section>
 
 <!-- Where Clinovate acts (dark panel): six moments, design to submission -->
-<section id="how-it-works">
+<section id="how-it-works" class="pg-screen">
   <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
     <div class="pg-dark cv-wrap p-6 sm:p-10 lg:p-14" data-reveal>
-      <div class="max-w-3xl">
+      <div class="cv-top max-w-3xl">
         <p class="pg-pill pg-pill-dark">{cvActs.pill}</p>
         <h2 class="pg-h2 mt-5 !text-white">{cvActs.h2[0]}<span class="pg-accent">{cvActs.h2[1]}</span></h2>
         <p class="cv-lead-d mt-5">{cvActs.lead}</p>
@@ -189,7 +208,7 @@ const funnelBar = [100, 84, 70, 56, 46];
 </section>
 
 <!-- The six modules: pick one; its mission, capabilities and an example output show beside the list -->
-<section id="six-modules">
+<section id="six-modules" class="pg-screen">
   <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
     <div class="cv-wrap">
       <div class="cv-head">
@@ -249,7 +268,7 @@ const funnelBar = [100, 84, 70, 56, 46];
 </section>
 
 <!-- Salient features (dark panel): the eight guarantees that hold across every module -->
-<section id="features">
+<section id="features" class="pg-screen">
   <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
     <div class="pg-dark cv-wrap p-6 sm:p-10 lg:p-14" data-reveal>
       <div class="cv-head">
@@ -278,10 +297,10 @@ const funnelBar = [100, 84, 70, 56, 46];
 </section>
 
 <!-- Quality tolerance limits: the live register, beside the guidance it follows -->
-<section id="qtl">
+<section id="qtl" class="pg-screen">
   <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
     <div class="cv-wrap">
-      <div class="max-w-3xl">
+      <div class="cv-top max-w-3xl">
         <h2 class="pg-h2">{cvQtl.h2[0]}<br /><span class="pg-accent">{cvQtl.h2[1]}</span></h2>
         <p class="pg-lead mt-5">{cvQtl.lead}</p>
       </div>
@@ -319,7 +338,7 @@ const funnelBar = [100, 84, 70, 56, 46];
 </section>
 
 <!-- Recruitment arithmetic (dark panel): the worked funnel, then the three routes to patients -->
-<section id="recruitment-arithmetic">
+<section id="recruitment-arithmetic" class="pg-screen">
   <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
     <div class="pg-dark cv-wrap p-6 sm:p-10 lg:p-14" data-reveal>
       <div class="cv-head">
@@ -356,7 +375,7 @@ const funnelBar = [100, 84, 70, 56, 46];
 </section>
 
 <!-- Traceable insights: a report excerpt whose values link to their sources -->
-<section id="insights">
+<section id="insights" class="pg-screen">
   <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
     <div class="cv-wrap">
       <div class="cv-head">
@@ -397,10 +416,10 @@ const funnelBar = [100, 84, 70, 56, 46];
 </section>
 
 <!-- What it changes, by team (dark panel): the matrix; a card per team on phones -->
-<section id="team-impact">
+<section id="team-impact" class="pg-screen">
   <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
     <div class="pg-dark cv-wrap p-6 sm:p-10 lg:p-14" data-reveal>
-      <div class="max-w-3xl">
+      <div class="cv-top max-w-3xl">
         <h2 class="pg-h2 !text-white">{cvTeams.h2[0]}<span class="pg-accent">{cvTeams.h2[1]}</span></h2>
         <p class="cv-lead-d mt-5">{cvTeams.lead}</p>
       </div>
@@ -423,10 +442,10 @@ const funnelBar = [100, 84, 70, 56, 46];
 </section>
 
 <!-- What it runs on: sources, standards, deployment, governance -->
-<section id="intelligence">
+<section id="intelligence" class="pg-screen">
   <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
     <div class="cv-wrap">
-      <div class="max-w-3xl">
+      <div class="cv-top max-w-3xl">
         <p class="pg-pill">{cvRuns.pill}</p>
         <h2 class="pg-h2 mt-5">{cvRuns.h2[0]}<span class="pg-accent">{cvRuns.h2[1]}</span></h2>
         <p class="pg-lead mt-5"><strong class="font-bold text-ink">{cvRuns.lead[0]}</strong>{cvRuns.lead[1]}</p>
@@ -452,7 +471,7 @@ const funnelBar = [100, 84, 70, 56, 46];
 </section>
 
 <!-- Get started (dark panel) -->
-<section id="final-cta">
+<section id="final-cta" class="pg-screen">
   <div class="mx-auto max-w-container px-6 py-16 lg:px-10 xl:px-14 2xl:px-16">
     <div class="pg-dark cv-wrap px-6 py-12 text-center sm:px-12 sm:py-16 lg:py-20" data-reveal>
       <p class="pg-pill pg-pill-dark">{cvCta.pill}</p>

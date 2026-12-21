@@ -5,7 +5,8 @@
    var(--dark-surface). The original's dark aubergine sections become the site's dark taupe panels, its olive the site's
    gold, its orange the site's copper. */
 
-.cv-wrap { max-width:1320px; margin-inline:auto; }
+/* section content runs the full container width, like the nav, the hero and the main site (Dec 21) */
+.cv-wrap { max-width:none; margin-inline:auto; }
 .cv-h3 { font-size:18px; font-weight:700; line-height:1.3; letter-spacing:-.01em; color:#1E1C1A; }
 .cv-p { font-size:15px; line-height:1.65; color:#5E5852; }
 .cv-body { font-size:16px; line-height:1.75; color:#4A4642; }
@@ -377,3 +378,203 @@
 @keyframes cvLive { 0% { box-shadow:0 0 0 0 rgba(212,148,62,.7); } 75%,100% { box-shadow:0 0 0 7px rgba(212,148,62,0); } }
 @keyframes cvIn { from { opacity:.2; transform:translateY(8px); } to { opacity:1; transform:none; } }
 @media (prefers-reduced-motion: reduce) { .cv-act, .cv-g, .cv-lim, .cv-route, .cv-src, .cv-run, .cv-tab, .cv-cite, .cv-not-x { transition:none; } }
+
+/* ===== Dec 21: one section per screen (desktop held landscape), as on the main site's home page =====
+   Each section below the hero is one screen tall (.pg-screen, pages.css) and is laid out here to fit it; the hero fits
+   the first screen below the nav.
+   Headings   heading (and pill) on the left, the intro beside it, the tagline or badge at the far right (.cv-head, and
+              .cv-top where a section has no tagline); headings a size down on smaller laptops.
+   Hero       tighter: the copy a little wider than the card, the headline sized to the screen height too, closer gaps,
+              a more compact schedule card (its indication beside the title; slightly smaller on short screens) and stats.
+   Platform   the heading on two lines; the body a size down; the "what it is not" list tighter.
+   Workflow   tighter panel and cards.
+   Six modules   tighter list; in the open module's card the capabilities and the example output sit side by side.
+   Features   four cards to a row from 1024px, tighter; each card's two foot lines on one row.
+   QTL        the four limits two by two, as tall together as the guide beside them; the guide's icon beside its heading.
+   Recruitment   tighter funnel; each route's icon beside its heading.
+   Insights   tighter report and source list.
+   Teams      the heading on one line, a tighter table; on screens too short for all eight rows (shorter than a
+              1366x657 laptop) it scrolls inside the panel under a pinned header row.
+   Intelligence   four cards to a row from 1024px.
+   Gaps follow the screen height, so a 1080p screen keeps the airy spacing and a laptop closes it up. */
+@media (min-width:1024px) and (orientation:landscape) {
+  /* heading rows */
+  .cv-head, .cv-top { display:grid; grid-template-columns:fit-content(min(46rem, 56%)) minmax(0,1fr) auto; align-items:end; column-gap:clamp(32px, calc(3.4 * var(--vw)), 64px); row-gap:0; max-width:none; }
+  .cv-head > .max-w-3xl { display:contents; }
+  .cv-head .pg-pill, .cv-top .pg-pill { grid-column:1; grid-row:1; }
+  .cv-head h2, .cv-top h2 { grid-column:1; grid-row:2; margin-top:clamp(10px, calc(1.8 * var(--vh)), 20px); }
+  .cv-head h2:first-child, .cv-top h2:first-child { margin-top:0; }
+  main > section.pg-screen .pg-h2 { font-size:clamp(30px, min(calc(2.9 * var(--vw)), calc(6 * var(--vh))), 44px); }
+  .cv-head h2 ~ p, .cv-top h2 ~ p { grid-column:2; grid-row:1 / 3; align-self:end; max-width:40rem; margin-top:0; }
+  .cv-head > .cv-motto, .cv-head > .cv-arch { grid-column:3; grid-row:1 / 3; align-self:end; }
+  #features .cv-head { column-gap:clamp(28px, calc(2.6 * var(--vw)), 56px); }
+  #platform .cv-head { grid-template-columns:minmax(0,1fr) auto; }
+  #platform .cv-head > .cv-motto { grid-column:2; }
+  #team-impact .cv-top { grid-template-columns:auto minmax(0,1fr); }   /* the heading on one line */
+  /* the gap under each heading */
+  #platform .cv-head + div, #how-it-works .cv-acts, #six-modules [data-cv-mods], #features .cv-head + ul, #qtl .cv-top + div,
+  #recruitment-arithmetic .cv-funnel, #insights [data-cv-trace], #team-impact .cv-tm, #intelligence .cv-top + div { margin-top:clamp(16px, calc(3.2 * var(--vh)), 48px); }
+  /* the dark panels */
+  #how-it-works .pg-dark, #features .pg-dark, #recruitment-arithmetic .pg-dark, #team-impact .pg-dark {
+    padding:clamp(20px, calc(3.6 * var(--vh)), 56px) clamp(28px, calc(3.4 * var(--vw)), 56px); }
+  /* one screen: nothing needs to stick */
+  #six-modules [data-cv-mods] > div:last-child, #qtl .cv-guide { position:static; }
+
+  /* hero */
+  #hero .pg-hero-row { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); }
+  #hero.pg-hero-fill { padding-top:clamp(20px, calc(3.4 * var(--vh)), 56px); padding-bottom:calc(clamp(14px, calc(2.4 * var(--vh)), 32px) + var(--hero-lift, 0px)); }
+  #hero .pg-h1.cv-h1 { margin-top:clamp(12px, calc(2.2 * var(--vh)), 24px); font-size:clamp(34px, min(calc(3.3 * var(--vw)), calc(6 * var(--vh))), 58px); }
+  #hero .pg-lead { margin-top:clamp(10px, calc(1.8 * var(--vh)), 20px); font-size:clamp(15.5px, calc(2.2 * var(--vh)), 20px); line-height:1.6; }
+  #hero .pg-hero-row > div:first-child > .mt-8 { margin-top:clamp(14px, calc(2.6 * var(--vh)), 32px); }
+  #hero .cv-checks { gap:clamp(6px, calc(1.1 * var(--vh)), 10px) 22px; }
+  #hero .cv-checks li { font-size:14px; }
+  #hero .cv-soa { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:14px; padding:clamp(14px, calc(2.4 * var(--vh)), 24px) clamp(16px, calc(2.4 * var(--vh)), 24px); }
+  #hero .cv-soa > * { grid-column:1 / -1; }
+  #hero .cv-soa > .cv-soa-head { grid-column:1; grid-row:1; }
+  #hero .cv-soa > .cv-soa-ind { grid-column:2; grid-row:1; align-self:center; max-width:14rem; margin-top:0; padding:5px 11px; line-height:1.4; }
+  #hero .cv-soa-mets, #hero .cv-soa-tbl, #hero .cv-soa-alert { margin-top:clamp(6px, calc(1.2 * var(--vh)), 12px); }
+  #hero .cv-soa-mets li { padding:clamp(6px, calc(1.1 * var(--vh)), 10px) 12px; }
+  #hero .cv-soa-mv { margin-top:4px; font-size:clamp(17px, calc(2.6 * var(--vh)), 20px); }
+  #hero .cv-soa-tbl th, #hero .cv-soa-tbl td { padding-top:clamp(4px, calc(.8 * var(--vh)), 8px); padding-bottom:clamp(4px, calc(.8 * var(--vh)), 8px); }
+  #hero .cv-soa-alert { padding:clamp(9px, calc(1.6 * var(--vh)), 14px) 14px; }
+  #hero .cv-soa-rec { margin-top:6px; }
+  #hero .cv-soa-foot { margin-top:clamp(8px, calc(1.4 * var(--vh)), 14px); padding-top:clamp(7px, calc(1.2 * var(--vh)), 12px); }
+  #hero .pg-feats-dark { margin-top:clamp(14px, calc(2.6 * var(--vh)), 40px); }
+  #hero .cv-stat.pg-feat { padding:clamp(11px, calc(1.8 * var(--vh)), 22px) clamp(16px, calc(1.3 * var(--vw)), 22px); }
+  #hero .cv-stat-v { font-size:clamp(24px, min(calc(2.2 * var(--vw)), calc(4.2 * var(--vh))), 36px); }
+  #hero .cv-stat .pg-feat-ic { width:32px; height:32px; border-radius:10px; }
+  #hero .cv-stat-l { margin-top:clamp(4px, calc(1 * var(--vh)), 14px); }
+  #hero .cv-stat-s { margin-top:2px; }
+
+  /* platform */
+  #platform .cv-body { font-size:15px; line-height:1.65; }
+  #platform .cv-body + .cv-body { margin-top:12px; }
+  #platform .cv-head + div ul { margin-top:clamp(14px, calc(2.4 * var(--vh)), 32px); }
+  #platform .cv-line { margin-top:clamp(14px, calc(2.6 * var(--vh)), 40px); }
+  .cv-not { padding:clamp(16px, calc(2.6 * var(--vh)), 32px) 26px; }
+  .cv-not-head { padding-bottom:clamp(10px, calc(1.8 * var(--vh)), 20px); }
+  .cv-not-list li { gap:14px; padding:clamp(7px, calc(1.2 * var(--vh)), 20px) 0; }
+  .cv-not-list .cv-disc { width:40px; height:40px; }
+  .cv-not-h { font-size:15.5px; }
+  .cv-not .cv-p { font-size:14px; line-height:1.5; }
+
+  /* workflow */
+  .cv-acts { gap:clamp(12px, calc(1.8 * var(--vh)), 28px) 28px; }
+  .cv-act { padding:clamp(12px, calc(2 * var(--vh)), 24px) 20px; }
+  .cv-act-n { font-size:30px; }
+  .cv-act-ic { width:36px; height:36px; border-radius:10px; }
+  .cv-act-ic svg { width:19px; height:19px; }
+  .cv-act-h { margin-top:clamp(8px, calc(1.4 * var(--vh)), 20px); }
+  .cv-act-p { margin-top:6px; font-size:14px; line-height:1.6; }
+  .cv-act-foot { margin-top:clamp(8px, calc(1.4 * var(--vh)), 18px); padding-top:clamp(7px, calc(1.1 * var(--vh)), 14px); }
+  #how-it-works .cv-line { margin-top:clamp(12px, calc(2.2 * var(--vh)), 48px); }
+
+  /* six modules: the list; the open module's card, its capabilities and example output side by side */
+  .cv-tabs { gap:clamp(6px, calc(.9 * var(--vh)), 10px); }
+  .cv-tab { gap:12px; padding:clamp(7px, calc(1.1 * var(--vh)), 14px) 14px; }
+  .cv-tab-ic { width:36px; height:36px; border-radius:10px; }
+  .cv-tab-ic svg { width:19px; height:19px; }
+  .cv-tab-name { font-size:15px; }
+  .cv-tab-d { margin-top:1px; font-size:13px; line-height:1.38; }
+  .cv-tab-go { width:24px; height:24px; }
+  .cv-mod { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); column-gap:18px; align-items:start; padding:clamp(16px, calc(2.6 * var(--vh)), 28px) 22px; }
+  .cv-mod[hidden] { display:none; }
+  .cv-mod > * { grid-column:1 / -1; }
+  .cv-mod-head { gap:12px; padding-bottom:clamp(10px, calc(1.6 * var(--vh)), 18px); }
+  .cv-mod-ic { width:42px; height:42px; border-radius:12px; }
+  .cv-mod-ic svg { width:21px; height:21px; }
+  .cv-mod > .pg-label { margin-top:clamp(10px, calc(1.8 * var(--vh)), 24px); }
+  .cv-mod-mission { margin-top:4px; font-size:15px; line-height:1.55; }
+  .cv-mod > .pg-label:nth-child(4) { grid-column:1; }
+  .cv-caps { grid-column:1; margin-top:8px; gap:6px; }
+  .cv-caps li { flex-wrap:nowrap; padding:8px 12px; }
+  .cv-cap-t { min-width:0; line-height:1.35; }
+  .cv-cap-tag { flex-shrink:0; white-space:nowrap; }
+  .cv-out { grid-column:2; grid-row:4 / span 2; margin-top:clamp(10px, calc(1.8 * var(--vh)), 24px); padding:14px 16px; }
+  .cv-out-h { margin-top:8px; font-size:14.5px; }
+  .cv-out-p { margin-top:4px; font-size:13px; line-height:1.55; }
+  .cv-out-mets { margin-top:10px; padding-top:10px; }
+  .cv-out-mets dd { font-size:16px; }
+  .cv-mod-foot { margin-top:clamp(10px, calc(1.6 * var(--vh)), 18px); }
+
+  /* features */
+  #features .cv-head + ul { grid-template-columns:repeat(4, minmax(0,1fr)); gap:clamp(12px, calc(2 * var(--vh)), 20px); }
+  .cv-g { padding:clamp(12px, calc(1.9 * var(--vh)), 22px) 18px; }
+  .cv-g-ic { width:32px; height:32px; border-radius:10px; }
+  .cv-g-ic svg { width:18px; height:18px; }
+  .cv-g-h { margin-top:clamp(8px, calc(1.4 * var(--vh)), 18px); font-size:16.5px; }
+  .cv-g-p { margin-top:6px; font-size:13.5px; line-height:1.5; }
+  .cv-g-foot { flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; margin-top:clamp(8px, calc(1.2 * var(--vh)), 16px); padding-top:clamp(7px, calc(1.1 * var(--vh)), 14px); }
+
+  /* QTL */
+  #qtl .cv-top + div { align-items:stretch; }
+  #qtl .cv-top + div > ul { grid-template-columns:repeat(2, minmax(0,1fr)); grid-auto-rows:1fr; gap:clamp(10px, calc(1.6 * var(--vh)), 16px); }
+  .cv-lim { display:flex; flex-direction:column; justify-content:center; }
+  .cv-lim { padding:clamp(12px, calc(2.2 * var(--vh)), 24px) 22px; }
+  .cv-lim-ic { width:36px; height:36px; border-radius:10px; }
+  .cv-lim-ic svg { width:18px; height:18px; }
+  .cv-bar { margin-top:clamp(10px, calc(1.8 * var(--vh)), 18px); }
+  .cv-lim-p { margin-top:clamp(8px, calc(1.4 * var(--vh)), 14px); }
+  .cv-guide { align-self:start; display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; column-gap:16px; padding:clamp(20px, calc(3.4 * var(--vh)), 34px) 28px; }
+  .cv-guide > * { grid-column:1 / -1; }
+  .cv-guide-ic { grid-column:1; width:44px; height:44px; border-radius:12px; }
+  .cv-guide .cv-guide-h { grid-column:2; margin-top:0; font-size:21px; }
+  .cv-guide-p { margin-top:clamp(10px, calc(1.6 * var(--vh)), 16px) !important; font-size:14.5px; line-height:1.6; }
+  .cv-guide-list { margin-top:clamp(12px, calc(2 * var(--vh)), 24px) !important; gap:8px; }
+  .cv-guide-tag { margin-top:clamp(12px, calc(2.2 * var(--vh)), 28px) !important; padding-top:clamp(10px, calc(1.6 * var(--vh)), 18px); }
+
+  /* recruitment */
+  .cv-funnel { gap:12px; }
+  .cv-fn { padding:clamp(12px, calc(2 * var(--vh)), 20px) 16px; }
+  .cv-fn-ic { width:32px; height:32px; border-radius:9px; }
+  .cv-fn-ic svg { width:17px; height:17px; }
+  .cv-fn-n { font-size:28px; }
+  .cv-fn-h { margin-top:clamp(8px, calc(1.4 * var(--vh)), 16px); }
+  .cv-fn-p { margin-top:4px; }
+  .cv-fn-bar { margin-top:clamp(8px, calc(1.4 * var(--vh)), 16px); }
+  #recruitment-arithmetic .cv-note { margin-top:clamp(8px, calc(1.4 * var(--vh)), 24px); }
+  #recruitment-arithmetic .cv-note + ul { margin-top:clamp(12px, calc(2.2 * var(--vh)), 40px); gap:16px; }
+  .cv-route { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; column-gap:14px; padding:clamp(14px, calc(2.4 * var(--vh)), 24px) 20px; }
+  .cv-route > * { grid-column:1 / -1; }
+  .cv-route-ic { grid-column:1; width:40px; height:40px; }
+  .cv-route .cv-route-h { grid-column:2; margin-top:0; }
+  .cv-route .cv-rule { margin:clamp(8px, calc(1.4 * var(--vh)), 14px) 0 clamp(8px, calc(1.2 * var(--vh)), 12px); }
+  .cv-route-p { font-size:14px; line-height:1.6; }
+
+  /* insights */
+  .cv-doc { padding:clamp(18px, calc(3 * var(--vh)), 34px) clamp(22px, calc(2.4 * var(--vw)), 36px); }
+  .cv-doc-meta { padding-bottom:10px; }
+  .cv-doc-h3 { margin-top:clamp(10px, calc(2 * var(--vh)), 22px); font-size:20px; }
+  .cv-doc-h4 { margin-top:4px; font-size:15px; }
+  .cv-doc-body { margin-top:clamp(8px, calc(1.4 * var(--vh)), 14px); font-size:15px; line-height:1.7; }
+  .cv-doc-body p + p { margin-top:8px; }
+  #insights .cv-srcs { margin-top:10px; gap:clamp(6px, calc(1.1 * var(--vh)), 10px); }
+  .cv-src { padding:clamp(8px, calc(1.4 * var(--vh)), 14px) 14px; }
+  .cv-src-ic { width:36px; height:36px; }
+
+  /* teams: all eight rows wherever section-fit.js need not shrink the section below 87% to show them; on shorter screens
+     the panel stops at that height and the table scrolls inside it */
+  #team-impact .pg-dark { display:flex; flex-direction:column; max-height:calc((calc(100 * var(--svh)) - 80px) / .87 - 2 * clamp(16px, calc(3.2 * var(--vh)), 44px)); }
+  #team-impact .cv-tm { flex:0 1 auto; min-height:200px; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgba(233,184,114,.4) transparent; }
+  .cv-tm-tbl { font-size:13.5px; }
+  .cv-tm-tbl thead th { position:sticky; top:0; z-index:1; padding:clamp(9px, calc(1.5 * var(--vh)), 14px) 18px; background:#5A4F47; }
+  .cv-tm-tbl tbody th, .cv-tm-tbl td { padding:clamp(6px, calc(1 * var(--vh)), 16px) 18px; line-height:1.45; }
+  .cv-tm-tbl tbody th { width:22%; font-size:14px; }
+
+  /* intelligence */
+  #intelligence .cv-top + div { grid-template-columns:repeat(4, minmax(0,1fr)); }
+  .cv-run { padding:clamp(18px, calc(3 * var(--vh)), 26px) 22px; }
+  .cv-run-head { padding-bottom:clamp(12px, calc(2 * var(--vh)), 18px); }
+  .cv-run-list { margin-top:clamp(12px, calc(2 * var(--vh)), 18px); }
+
+  /* get started */
+  .cv-trust { margin-top:clamp(24px, calc(4.4 * var(--vh)), 44px); padding-top:clamp(18px, calc(3 * var(--vh)), 30px); }
+}
+/* the hero's schedule card a little smaller on short or narrow screens, so the hero still fits one */
+@media (min-width:1024px) and (orientation:landscape) and (max-height:819.98px) { #hero .cv-soa { zoom:.86; } }
+@media (min-width:1024px) and (max-width:1279.98px) and (orientation:landscape) { #hero .cv-soa { zoom:.86; } }
+@media (min-width:1024px) and (orientation:landscape) and (max-height:689.98px) {
+  #hero.pg-hero-fill { padding-top:16px; }
+  #hero .pg-lead { line-height:1.5; }
+  #hero .cv-soa { zoom:.82; }
+}

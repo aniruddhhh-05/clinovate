@@ -94,3 +94,14 @@
   .pg-hero-fill .pg-h1 { font-size:clamp(58px, calc(3.8 * var(--vw)), 72px); }
   .pg-hero-fill .pg-lead { font-size:20px; }
 }
+
+/* ===== Dec 21: one section per screen (desktop held landscape), as on the main site's home page =====
+   .pg-screen on a <section>: one screen tall below the point where scrolling settles its top (html scroll-padding-top,
+   80px), its content centred in that height, so each stop of the scroll shows one whole section. The page's own CSS lays
+   each section out to fit; scripts/section-fit.js shrinks one a little if it is still taller (short laptops), and past
+   that the section simply runs taller. Phones, tablets and large tablets held upright keep the natural flow. */
+@media (min-width:1024px) and (orientation:landscape) {
+  main > section.pg-screen { display:flex; flex-direction:column; justify-content:center;
+    min-height:calc(calc(100 * var(--vh)) - 80px); min-height:calc(calc(100 * var(--svh)) - 80px); }
+  main > section.pg-screen > .max-w-container { width:100%; padding-top:clamp(16px, calc(3.2 * var(--vh)), 44px); padding-bottom:clamp(16px, calc(3.2 * var(--vh)), 44px); }
+}

@@ -2,18 +2,17 @@
 // Clinovate site's home page (clinovate.tech), opened by "Explore Clinovate" on the main Aripa site.
 // Clinovate's original landing page, word for word (src/data/clinovate.js), in this site's theme: the site's nav and
 // footer, its light sections and dark taupe panels, copper and gold accents (pg-* in pages.css, cv-* in clinovate.css).
-// Clinovate's own nav is replaced by the site's: its section links move to the footer card, and its "Request a demo"
+// Clinovate's own nav is replaced by the site's, which carries its section links (data/nav.js), and its "Request a demo"
 // buttons (which opened a demo form) land on this page's Contact section, with Clinovate picked there.
 // Clinovate's login page is left out for now; a dashboard, when there is one, is kept on the dev branch (data/dashboard.js).
 // Interactive parts: the six modules (pick one, its detail shows beside the list) and the report excerpt (point at a
 // value and its source lights up, and the other way round).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Contact from '../components/sections/Contact.astro';
-import { cvHero, cvSoa, cvAbout, cvActs, cvModules, cvFeatures, cvQtl, cvRecruit, cvReport, cvTeams, cvRuns, cvCta, cvSuite } from '../data/clinovate.js';
+import { cvHero, cvSoa, cvAbout, cvActs, cvModules, cvFeatures, cvQtl, cvRecruit, cvReport, cvTeams, cvRuns, cvCta } from '../data/clinovate.js';
 import '../styles/pages.css';
 import '../styles/clinovate.css';
 
-const ext = '<svg class="icon h-3.5 w-3.5" aria-hidden="true"><use href="#i-external"/></svg>';
 const pad = (n) => String(n).padStart(2, '0');
 // a value's position on a limit bar, as a percentage of the bar
 const pct = (v, max) => Math.min(100, Math.max(0, (v / max) * 100)).toFixed(1);
@@ -466,40 +465,6 @@ const funnelBar = [100, 84, 70, 56, 46];
       <ul class="cv-trust">
         {cvCta.trust.map((t) => <li><span class="cv-trust-ic"><svg class="icon h-4 w-4" aria-hidden="true"><use href={`#i-${t.icon}`}/></svg></span>{t.label}</li>)}
       </ul>
-    </div>
-  </div>
-</section>
-
-<!-- Clinovate's own footer: about, navigation, the Aripa products, the enterprise desk -->
-<section id="suite">
-  <div class="mx-auto max-w-container px-6 pb-8 pt-16 lg:px-10 xl:px-14 2xl:px-16">
-    <div class="pg-card cv-wrap cv-suite" data-reveal>
-      <div>
-        <p class="cv-brand"><svg aria-hidden="true"><use href="#logo-clinovate"/></svg>Clinovate</p>
-        <p class="cv-p mt-5">{cvSuite.about}</p>
-        <p class="cv-disclaimer mt-5">{cvSuite.disclaimer}</p>
-        <ul class="cv-suite-badges mt-5">{cvSuite.badges.map((b) => <li><svg class="icon h-4 w-4" aria-hidden="true"><use href={`#i-${b.icon}`}/></svg>{b.text}</li>)}</ul>
-      </div>
-      <nav aria-label="Clinovate sections">
-        <p class="pg-label">Navigation</p>
-        <ul class="cv-suite-links">{cvSuite.nav.map((l) => <li><a href={l.href}>{l.name}</a></li>)}</ul>
-      </nav>
-      <div>
-        <p class="pg-label">Aripa Products</p>
-        <ul class="cv-suite-links">
-          {cvSuite.apps.map((a) => a.current
-            ? <li><span class="cv-suite-cur" aria-current="page">{a.name}<span class="cv-suite-act">Current</span></span></li>
-            : <li><a href={a.href} target="_blank" rel="noopener">{a.name} <Fragment set:html={ext} /><span class="sr-only"> (opens in a new tab)</span></a></li>)}
-        </ul>
-      </div>
-      <div>
-        <p class="pg-label">Enterprise &amp; Contact</p>
-        <p class="cv-p mt-4">{cvSuite.desk.text}</p>
-        <a href={`mailto:${cvSuite.desk.email}`} class="cv-mail nocap mt-4"><svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-mail"/></svg>{cvSuite.desk.email}</a>
-        <p class="cv-desk-row mt-3"><svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-clock"/></svg>{cvSuite.desk.turnaround}</p>
-        <a href="#contact" class="pg-btn mt-4 w-full" data-cf-interest="Clinovate">{cvSuite.desk.action} <svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <p class="cv-desk-row mt-3"><svg class="icon h-4 w-4" aria-hidden="true"><use href="#i-check-circle"/></svg>{cvSuite.desk.nda}</p>
-      </div>
     </div>
   </div>
 </section>

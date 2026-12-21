@@ -886,27 +886,3 @@ export const cvCta = {
   trust,
 };
 
-// Clinovate's own footer, shown as a card above the Contact section
-export const cvSuite = {
-  about: 'Clinovate is part of the Aripa intelligence suite. Plain-language biopharma intelligence linking clinical trials, regulatory filings, drug master files, and pipeline records to the evidence behind your questions.',
-  disclaimer: 'Clinovate outputs are biopharma research and evidence synthesis, not medical, legal or compliance advice.',
-  badges: [{ icon: 'shield', text: 'SOC 2 Certified' }, { icon: 'lock', text: 'Zero Patient-Level Data Stored' }],
-  // the original's "Workflow" link pointed at #workflow; the section it means is #how-it-works
-  nav: [
-    { name: 'Platform', href: '#platform' }, { name: 'Workflow', href: '#how-it-works' }, { name: 'Six Modules', href: '#six-modules' },
-    { name: 'Features', href: '#features' }, { name: 'QTL', href: '#qtl' }, { name: 'Insights', href: '#insights' },
-    { name: 'Intelligence', href: '#intelligence' },
-  ],
-  apps: [
-    { name: 'Clinovate', current: true },
-    { name: 'Ask Aurion', ...link('aurion') }, { name: 'Moleculens', ...link('moleculens') }, { name: 'Nexigen', ...link('nexigen') },
-    { name: 'Heorvia', ...link('heorvia') }, { name: 'Bio360', ...link('bio360') },
-  ],
-  desk: {
-    text: 'Direct evaluation desk for sourcing committees and quality assurance leadership.',
-    email: 'info@aripaconnect.com',
-    turnaround: '48-Hour Executive Briefing Delivery',
-    action: 'Request enterprise demo',
-    nda: 'Confidentiality protected under Mutual NDA',
-  },
-};

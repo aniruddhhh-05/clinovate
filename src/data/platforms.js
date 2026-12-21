@@ -1,5 +1,5 @@
-// The six Aripa platforms, as this site links to them: the footer's product logos, the "Aripa Products" links at the
-// bottom of the Clinovate page, and the Contact form's "Area of interest" list.
+// The six Aripa platforms, as this site links to them: the footer's product logos, the nav bar's Products list
+// (data/nav.js), and the Contact form's "Area of interest" list.
 // `id` must match the logo symbol in Icons.astro (#logo-<id>).
 // Order (not alphabetical), the same as on the main site: B, M, C, N, H, A.
 // `href`: where a link to the platform goes. Clinovate is this site. The others have their own sites: Bio360

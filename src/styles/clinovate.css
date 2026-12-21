@@ -370,29 +370,6 @@
 .cv-trust li { display:flex; align-items:center; gap:12px; border-radius:14px; padding:12px 16px; text-align:left; font-size:13.5px; font-weight:700; line-height:1.35; color:#fff; background:rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
 .cv-trust-ic { display:grid; place-items:center; width:32px; height:32px; flex-shrink:0; border-radius:999px; color:#2A2421; background:#E9B872; }
 
-/* ----- Clinovate's own footer, as a card ----- */
-.cv-brand { display:inline-flex; align-items:center; gap:10px; font-size:20px; font-weight:800; letter-spacing:-.01em; color:#1E1C1A; }
-.cv-brand svg { width:34px; height:34px; color:#A9552F; }
-.cv-suite { display:grid; gap:36px; padding:28px; }
-@media (min-width:640px) { .cv-suite { padding:40px; grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media (min-width:1024px) { .cv-suite { grid-template-columns:minmax(0,1.4fr) minmax(0,.75fr) minmax(0,.75fr) minmax(0,1.1fr); gap:44px; } }
-.cv-disclaimer { border-radius:14px; padding:14px 16px; font-size:13px; line-height:1.6; color:#5E5852; background:#FAF8F5; box-shadow: inset 0 0 0 1px #E6DFD5; }
-.cv-suite-badges { display:flex; flex-wrap:wrap; gap:8px 20px; font-size:13px; font-weight:600; color:#4A4642; }
-.cv-suite-badges li { display:inline-flex; align-items:center; gap:7px; }
-.cv-suite-badges svg { color:#BC643D; }
-.cv-suite-links { display:grid; gap:4px; margin-top:14px; }
-.cv-suite-links a, .cv-suite-cur { display:inline-flex; align-items:center; gap:6px; padding:5px 0; font-size:14.5px; font-weight:600; color:#4A4642; transition: color .25s; }
-.cv-suite-links a:hover { color:#A9552F; }
-.cv-suite-links a svg { color:#A39A91; }
-.cv-suite-links a:focus-visible, .cv-mail:focus-visible { outline:2px solid #D4943E; outline-offset:2px; border-radius:6px; }
-.cv-suite-cur { font-weight:800; color:#1E1C1A; }
-.cv-suite-act { border-radius:6px; padding:2px 7px; font-size:10.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#8F4627; background:#F6E7DE; }
-.cv-mail { display:flex; align-items:center; gap:9px; border-radius:12px; padding:11px 14px; font-size:14px; font-weight:700; color:#1E1C1A; background:#FAF8F5; box-shadow: inset 0 0 0 1px #E6DFD5; transition: box-shadow .25s, color .25s; }
-.cv-mail:hover { color:#A9552F; box-shadow: inset 0 0 0 1px rgba(212,148,62,.7); }
-.cv-mail svg { flex-shrink:0; color:#BC643D; }
-.cv-desk-row { display:flex; align-items:center; gap:8px; font-size:13px; color:#5E5852; }
-.cv-desk-row svg { flex-shrink:0; color:#BC643D; }
-
 @media (prefers-reduced-motion: no-preference) {
   .cv-live { animation: cvLive 1.9s ease-out infinite; }
   .cv-mod.is-in { animation: cvIn .45s cubic-bezier(.2,.7,.2,1); }

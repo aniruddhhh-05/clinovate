@@ -372,7 +372,7 @@
 .cv-trust-ic { display:grid; place-items:center; width:32px; height:32px; flex-shrink:0; border-radius:999px; color:#2A2421; background:#E9B872; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .cv-live { animation: cvLive 1.9s ease-out infinite; }
+  .cv-live { animation: cvLive 1.9s ease-out 5; }
   .cv-mod.is-in { animation: cvIn .45s cubic-bezier(.2,.7,.2,1); }
 }
 @keyframes cvLive { 0% { box-shadow:0 0 0 0 rgba(212,148,62,.7); } 75%,100% { box-shadow:0 0 0 7px rgba(212,148,62,0); } }

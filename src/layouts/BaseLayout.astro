@@ -41,8 +41,38 @@ const ogImage = Astro.site ? new URL('/og-image.png', Astro.site).href : null;
        script never runs. window.__sk.then(fn) runs fn when the content appears. Nothing is held back without JS.
        window.__sk.idle(fn) runs fn a moment later, once that content has been painted, each fn in a task of its own: for
        scripts that measure the layout when they start. Measured while the page is still loading, each such reading makes
-       the browser lay the whole page out again before anything is shown (seconds on a mid-range phone). -->
-  <script is:inline>(function(){var d=document.documentElement,s=window.__sk={done:false,q:[],then:function(f){if(s.done)f();else s.q.push(f)},idle:function(f){s.then(function(){requestAnimationFrame(function(){setTimeout(f,0)})})}};d.classList.add('sk-wait');s.fs=setTimeout(function(){s.done=true;d.classList.remove('sk-wait');s.q.splice(0).forEach(function(f){try{f()}catch(e){}})},5000)})();</script>
+       the browser lay the whole page out again before anything is shown (seconds on a mid-range phone).
+       html.sk-far: until the first screen has been painted, the sections below it are left out (display:none, in
+       skeleton.css; content-visibility:hidden counted as a full-screen layout shift each time a section came back); then, once the hero's entrance has played (0.9 s), they are prepared one per frame, and only after that do the idle() scripts measure.
+       window.__sk.near(fn) is for measuring inside those sections: like idle() while they are skipped, else like then().
+       Not used for a #section link, a reload or Back, where the browser needs the real heights to find its place. -->
+  <script is:inline>(function(){var d=document.documentElement,s=window.__sk={done:false,q:[],then:function(f){if(s.done)f();else s.q.push(f)},far:0,w:[],idle:function(f){s.then(function(){requestAnimationFrame(function(){setTimeout(function(){if(s.far)s.w.push(f);else f()},0)})})},near:function(f){(s.far?s.idle:s.then)(f)}};d.classList.add('sk-wait');s.fs=setTimeout(function(){s.done=true;d.classList.remove('sk-wait');s.q.splice(0).forEach(function(f){try{f()}catch(e){}})},5000)})();</script>
+  <script is:inline>
+    (function(){
+      var d=document.documentElement, s=window.__sk, n=performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if(location.hash || !n || n.type!=='navigate') return;
+      s.far=1; d.classList.add('sk-far');
+      var EV=['scroll','wheel','touchmove','keydown','pointerdown'];
+      function secs(){ return [].slice.call(document.querySelectorAll('main > section:nth-of-type(n+2), body > footer')); }
+      function end(){
+        if(!s.far) return; s.far=0; d.classList.remove('sk-far');
+        EV.forEach(function(e){ window.removeEventListener(e, end, true); });
+        s.w.splice(0).forEach(function(f){ setTimeout(f,0); });
+        // a #link clicked this early: the sections above it have just settled to their real heights, so aim at it again
+        setTimeout(function(){ var t=location.hash.length>1 && document.getElementById(location.hash.slice(1)); if(t) t.scrollIntoView(); }, 500);
+      }
+      EV.forEach(function(e){ window.addEventListener(e, end, { capture:true, passive:true }); });   // the visitor moves on: show everything now
+      s.then(function(){
+        var left=secs(), main=document.querySelector('main');
+        while(left.length && main && main.getBoundingClientRect().bottom<window.innerHeight) left.shift().classList.add('sk-ok');   // tall windows: fill the screen first
+        setTimeout(function go(){
+          if(!s.far) return;
+          var x=left.shift(); if(!x){ end(); return; }
+          x.classList.add('sk-ok'); requestAnimationFrame(function(){ setTimeout(go,0); });
+        }, 900);
+      });
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}</title>

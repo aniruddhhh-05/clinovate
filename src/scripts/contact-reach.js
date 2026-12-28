@@ -1,7 +1,7 @@
 // Contact section "reach us" (components/sections/Contact.astro, .cv-reach): each office card shows its live local time
 // and lights its dot while the office is open: office hours, Monday to Friday, in its own time zone (data/contact.js;
 // the same rule as the Contact page's "follow the sun" board). The card's accessible name says whether it is open.
-// Updated on load, then on each new minute while the tab is visible.
+// Updated once the page has been painted (time zone formatting is slow to set up), then on each new minute while the tab is visible.
 
 const cards = [...document.querySelectorAll('.cv-office[data-tz]')];
 
@@ -35,6 +35,6 @@ if (cards.length) {
     update();
     timer = setTimeout(arm, 60000 - (Date.now() % 60000) + 50);
   }
-  document.addEventListener('visibilitychange', arm);
-  arm();
+  function begin() { document.addEventListener('visibilitychange', arm); arm(); }
+  (window.__sk && window.__sk.idle || setTimeout)(begin);   // after the first paint (BaseLayout)
 }

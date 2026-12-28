@@ -168,7 +168,6 @@
 
 /* ---- Motion (the styles above are the still state) ---- */
 @media (prefers-reduced-motion: no-preference) {
-  .cv-glow { animation: cvDrift 16s ease-in-out infinite alternate; }
   .cf-fill { transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .4s; }
   .cf-ok, .cf-sp-glow, .cf-plane, .cf-reply { transition: opacity .3s; }
   .cf-route, .cf-sp-bg, .cf-sp use { transition: stroke .35s, fill .35s, color .35s; }
@@ -189,7 +188,6 @@
   .cx-done:not([hidden]) .cx-done-ic { animation: cvPop .5s cubic-bezier(.3,1.5,.5,1) both; }
   .cx-done:not([hidden]) .cx-done-ic path { stroke-dasharray:1 1; animation: cvTick .5s ease-out .25s both; }
 }
-@keyframes cvDrift { to { transform: translate(120px,-90px) scale(1.15); } }
 @keyframes cvTick { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
 @keyframes cfFlow { to { stroke-dashoffset:-14.2; } }
 @keyframes cfRipple { 0% { opacity:.9; transform:scale(1); } 100% { opacity:0; transform:scale(1.85); } }

@@ -228,7 +228,9 @@
     if(!ready.dom) document.addEventListener('DOMContentLoaded', function(){ ready.dom=true; redraw(); check(); });
     window.addEventListener('load', function(){ ready.dom=true; ready.img=true; redraw(); check(); });
     window.addEventListener('keydown', cutShort, true); window.addEventListener('pointerdown', cutShort, true);
-    raf=requestAnimationFrame(function(){ raf=0; try{ show(); }catch(e){ finish(); } });   // the first frame (finish() cancels it on a page that is ready sooner)
+    // Visitors get the page itself straight away; the drawing is kept for ?skeleton only (it cost a layout, and hid the text).
+    if(hold) root.classList.add('sk-hold');
+    if(hold) raf=requestAnimationFrame(function(){ raf=0; try{ show(); }catch(e){ finish(); } });   // the first frame (finish() cancels it on a page that is ready sooner)
     capT=setTimeout(finish, CAP+hold);
     clearTimeout(S.fs);          // this script has taken over: its own limit (CAP) replaces the <head> safety release
     if(hold) setTimeout(check, hold+20);

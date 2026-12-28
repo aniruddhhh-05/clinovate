@@ -1,10 +1,8 @@
-  // Motion: hero stagger on load, reveal-on-scroll elsewhere.
-  // Starts when the loading skeleton hands the page over (window.__sk, see scripts/skeleton.js), so the stagger plays as
-  // the content appears instead of behind the skeleton.
+  // Motion: reveal-on-scroll. The hero ([data-hero]) has no entrance: its text shows with the first paint.
+  // Starts when the loading skeleton hands the page over (window.__sk, see scripts/skeleton.js), so reveals
+  // do not compete with the page loading.
   (function(){
    function start(){
-    var hero=[].slice.call(document.querySelectorAll('[data-hero]'));
-    hero.forEach(function(el,i){ setTimeout(function(){ el.classList.add('in'); }, 80*i); });
     var items=[].slice.call(document.querySelectorAll('[data-reveal]'));
     if(!('IntersectionObserver' in window)){ items.forEach(function(el){ el.classList.add('in'); }); return; }
     var io=new IntersectionObserver(function(entries){

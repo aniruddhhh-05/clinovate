@@ -6,9 +6,15 @@
    One light band sweeps across the whole layer (it is the page colour, so it only shows on the shapes), instead of
    every shape animating on its own. html.sk-out: the hand-over, the layer fades out as <main> fades in.
    Timing, the ?skeleton review switch and the opt-out are described in the script. Without JS none of this applies. */
-html.sk-wait main { opacity:0; }
+/* the content shows as soon as it can be painted; the skeleton is drawn only for review (?skeleton), html.sk-hold */
+html.sk-hold.sk-wait main { opacity:0; }
 /* entrance animations start when the content appears, not behind the skeleton */
 html.sk-wait main *, html.sk-wait main *::before, html.sk-wait main *::after { animation-play-state:paused !important; }
+
+/* sections below the first screen are left out of the first layout and paint (BaseLayout removes sk-far right after it) */
+/* the scrollbar is there from the start: appearing with those sections, it made the page narrower and text wrap again */
+html.sk-far { overflow-y:scroll; }
+@media screen { html.sk-far main > section:nth-of-type(n+2):not(.sk-ok), html.sk-far body > footer:not(.sk-ok) { display:none; } }
 
 .sk { --sk-bar:#E6DDD2; --sk-block:#ECE4DA; --sk-edge:#E9E1D6;
   position:absolute; left:0; width:100%; z-index:40; overflow:hidden; pointer-events:none;
@@ -26,7 +32,7 @@ html.sk-out .sk { opacity:0; transition:opacity .28s ease-out; }
 
 @media (prefers-reduced-motion: no-preference) {
   .sk.is-on::after { animation:skSweep 1.8s cubic-bezier(.45,0,.3,1) infinite; }
-  html.sk-out main { animation:skMain .42s cubic-bezier(.16,1,.3,1) both; }
+  html.sk-hold.sk-out main { animation:skMain .42s cubic-bezier(.16,1,.3,1) both; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sk { transition:opacity 0s linear .2s; }

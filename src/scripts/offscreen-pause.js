@@ -6,6 +6,6 @@
   if(!els.length) return;
   var io=new IntersectionObserver(function(es){
     es.forEach(function(e){ e.target.toggleAttribute('data-off', !e.isIntersecting); });
-  },{rootMargin:'150px 0px'});
+  },{rootMargin:'0px'});
   els.forEach(function(el){ io.observe(el); });
 })();

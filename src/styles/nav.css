@@ -79,8 +79,8 @@ header.site-nav.is-float .nav-shell nav { height:62px; }
 .nav-login .nav-login-ic svg, .nav-login:hover .nav-login-ic svg { color:#F0C788; }
 .nav-login:hover .nav-login-ic svg { transform:rotate(-45deg); }
 @media (prefers-reduced-motion: no-preference) {
-  .nav-login::before { animation: lgShine 4.5s ease-in-out infinite; }
-  .nav-login::after { animation: lgHalo 2.8s ease-out infinite; }
+  .nav-login::before { animation: lgShine 4.5s ease-in-out 3; }   /* three times, then at rest: endless loops keep the browser drawing */
+  .nav-login::after { animation: lgHalo 2.8s ease-out 4; }
   @keyframes lgShine { 0%, 60% { background-position:130% 0; } 100% { background-position:-30% 0; } }
   @keyframes lgHalo { 0% { opacity:.9; transform:scale(.96); } 70%, 100% { opacity:0; transform:scale(1.12, 1.3); } }
 }

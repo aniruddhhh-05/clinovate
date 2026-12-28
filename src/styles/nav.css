@@ -80,9 +80,7 @@ header.site-nav.is-float .nav-shell nav { height:62px; }
 .nav-login:hover .nav-login-ic svg { transform:rotate(-45deg); }
 @media (prefers-reduced-motion: no-preference) {
   .nav-login::before { animation: lgShine 4.5s ease-in-out 3; }   /* three times, then at rest: endless loops keep the browser drawing */
-  .nav-login::after { animation: lgHalo 2.8s ease-out 4; }
   @keyframes lgShine { 0%, 60% { background-position:130% 0; } 100% { background-position:-30% 0; } }
-  @keyframes lgHalo { 0% { opacity:.9; transform:scale(.96); } 70%, 100% { opacity:0; transform:scale(1.12, 1.3); } }
 }
 @media (max-width:420px) { .nav-login, .nav-login:hover { padding:4px 4px 4px 14px; gap:8px; font-size:13px; } .nav-login-ic, .nav-login:hover .nav-login-ic { width:26px; height:26px; } }
 /* no arrow badge: even padding around the label */
@@ -102,7 +100,7 @@ header.site-nav.is-float .nav-cta-login { transform:translateY(-10px); }
    No Login for now: "Request a Demo" is the bar's only button, shown at the top too from 480px up. On smaller phones
    the full logo plus the button doesn't fit, so the button waits for the scrolled bar, where the product's mark takes
    the logo's place. */
-@media (min-width:480px) { header.site-nav:not(.is-float) .nav-cta-solo { position:static; opacity:1; visibility:visible; pointer-events:auto; transform:none; } }
+@media (min-width:480px) { header.site-nav:not(.is-float) .nav-cta-solo { position:relative; opacity:1; visibility:visible; pointer-events:auto; transform:none; } }
 .nav-brand { position:relative; display:flex; flex:none; align-items:center; }   /* the logo never shrinks to make room */
 /* the product's lockup (white words, gold mark), about as tall as on its original site */
 .nav-word { display:block; height:36px; width:auto; }
@@ -166,3 +164,16 @@ header.site-nav.is-float .nav-cta-login { transform:translateY(-10px); }
 /* the chat button steps aside while the phone menu is open: the menu is taller now and the button would sit on its
    "Request a Demo" */
 body:has(#mobile-menu:not(.hidden)) .ac-launch { opacity:0; visibility:hidden; pointer-events:none; }
+
+/* ===== Dec 28, as on the Bio360 site =====
+   Only a transform turns, so the browser's compositor does it alone and the page is never redrawn for it: safe to leave running. */
+/* The buttons' gold border: a thin ring just outside the pill with a bright light travelling round it */
+.nav-ring { position:absolute; inset:-5px; padding:2px; border-radius:999px; overflow:hidden; pointer-events:none; background:rgba(240,199,136,.42);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.nav-ring::before { content:""; position:absolute; left:50%; top:50%; width:220px; height:220px; margin:-110px 0 0 -110px; border-radius:50%;
+  background:conic-gradient(transparent 0 8%, #F0C788 20%, #FFF9EC 25%, transparent 27% 58%, #F0C788 70%, #FFF9EC 75%, transparent 77%); }
+@media (prefers-reduced-motion: no-preference) {
+  .nav-ring::before { animation: navTurn 5s linear infinite; }
+  @keyframes navTurn { to { transform:rotate(360deg); } }
+}

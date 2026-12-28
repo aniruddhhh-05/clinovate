@@ -8,6 +8,7 @@
 // Interactive parts: the six modules (pick one, its detail shows beside the list) and the report excerpt (point at a
 // value and its source lights up, and the other way round).
 import BaseLayout from '../layouts/BaseLayout.astro';
+import About from '../components/sections/About.astro';
 import Contact from '../components/sections/Contact.astro';
 import { cvHero, cvSoa, cvAbout, cvActs, cvModules, cvFeatures, cvQtl, cvRecruit, cvReport, cvTeams, cvRuns, cvCta } from '../data/clinovate.js';
 import '../styles/pages.css';
@@ -25,7 +26,7 @@ const srcId = Object.fromEntries(cvReport.sources.map((s) => [s.tag, `cv-src-${s
 const funnelBar = [100, 84, 70, 56, 46];
 // the section rail's stops (desktop): the hero, each section, Contact; names from the nav where it has one
 const rail = [
-  { id: 'hero', label: 'Overview' },
+  { id: 'hero', label: 'Overview' }, { id: 'story', label: 'Aripa' },
   { id: 'platform', label: 'Platform' },
   { id: 'how-it-works', label: 'Workflow' },
   { id: 'six-modules', label: 'Six Modules' },
@@ -127,6 +128,8 @@ const rail = [
     </ul>
   </div>
 </section>
+
+<About />
 
 <!-- What Clinovate is: the idea, beside what it is not -->
 <section id="platform" class="pg-screen">

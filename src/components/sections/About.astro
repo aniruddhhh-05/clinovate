@@ -1,0 +1,255 @@
+---
+// The Story Behind Aripa (#story; "about" is a section of its own on some product sites): the main site's About card (aripa-connect, src/components/sections/About.astro), the same
+// on every product site: what Aripa is, folder tabs (Vision / Mission / Approach) that rotate every 7s while the card is on
+// screen, and the six Aripa products in a row that always shows (on the main site they are under Approach only).
+// Styles: styles/about-card.css. Behaviour: scripts/about-card.js.
+import { platforms } from '../../data/platforms.js';
+import '../../styles/about-card.css';
+
+const panels = [
+  {
+    id: 'vision', label: 'Our Vision', icon: 'i-eye',
+    sub: 'Advancing life sciences through connected technology and trusted intelligence.',
+    text: 'We see a life sciences industry where every decision, from early discovery to launch, rests on evidence that is connected, current and easy to verify.',
+    points: [
+      { icon: 'i-dna', b: 'Molecule to market.', t: 'One connected view of an asset across its whole lifecycle.' },
+      { icon: 'i-shield', b: 'Trusted by design.', t: 'Answers that point back to the record they came from.' },
+      { icon: 'i-microscope', b: 'Built for biopharma.', t: 'Tuned to molecules, trials, regulators and markets.' },
+    ],
+  },
+  {
+    id: 'mission', label: 'Our Mission', icon: 'i-target',
+    sub: 'Transforming fragmented data into measurable business value.',
+    text: 'Regulatory, clinical, patent, pricing, HTA, supply chain, financial and commercial data usually sit in separate places. We bring them together so teams spend less time searching and more time deciding.',
+    points: [
+      { icon: 'i-layers', b: 'Unify.', t: 'Scattered sources brought into one consistent model.' },
+      { icon: 'i-target', b: 'Clarify.', t: 'Records turned into direct, focused answers.' },
+      { icon: 'i-zap', b: 'Act.', t: 'Teams move from question to decision with confidence.' },
+    ],
+  },
+  {
+    id: 'approach', label: 'Our Approach', icon: 'i-layers',
+    sub: 'Purpose-built platforms. Connected intelligence. Traceable insights.',
+    text: 'Six apps, each shaped around the work of a specific team, share one intelligence layer underneath, so every team works from the same evidence.',
+    points: [
+      { icon: 'i-blocks', b: 'Purpose-built platforms.', t: 'Apps for R&D, clinical, market access, supply chain and business development.' },
+      { icon: 'i-workflow', b: 'Connected intelligence.', t: 'One layer linking molecules, trials, patents and markets.' },
+      { icon: 'i-search', b: 'Traceable insights.', t: 'Every answer links to the filing, trial or patent behind it.' },
+    ],
+  },
+];
+
+// Art (Dec 8 redesign), one 7s scene per tab — it restarts each time its tab is shown. Styles: about-card.css (hv-/hm-/ha-).
+// Vision (Dec 11, "precision instrument"): five stages (the Discovery → Market chips below) sit on a fine tick-marked
+// ring. Scattered data fragments fly into their stage; a signal steps clockwise round the ring, each stage ignites and
+// sends its evidence down a spoke to the core; when the ring closes the core resolves into a molecule, a wave goes out
+// and the core is sealed as verified. No words. Geometry: viewBox 310x230, centre 155,115; stage ring r=78.
+const vStages = [0, 72, 144, 216, 288]; // degrees clockwise from the top
+const vFrags = [ // x,y: start; tx,ty: drift toward its stage; n: stage it feeds; f: shape; c: copper or gold
+  { x: 52, y: 22, tx: 77, ty: 11, n: 0, f: 'sq', c: 'g' }, { x: 262, y: 20, tx: -80, ty: 13, n: 0, f: 'dot', c: 'c' },
+  { x: 266, y: 74, tx: -28, ty: 13, n: 1, f: 'sq', c: 'g' }, { x: 294, y: 118, tx: -49, ty: -20, n: 1, f: 'bar', c: 'c' },
+  { x: 270, y: 160, tx: -52, ty: 14, n: 2, f: 'dot', c: 'g' }, { x: 290, y: 198, tx: -67, ty: -15, n: 2, f: 'sq', c: 'c' },
+  { x: 40, y: 176, tx: 52, ty: 2, n: 3, f: 'sq', c: 'c' }, { x: 22, y: 206, tx: 65, ty: -21, n: 3, f: 'dot', c: 'g' },
+  { x: 44, y: 92, tx: 28, ty: -1, n: 4, f: 'dot', c: 'c' }, { x: 18, y: 132, tx: 47, ty: -31, n: 4, f: 'bar', c: 'g' },
+];
+// The core molecule: a fused 6+5 ring with three substituents (drawn around 157,111, then centred and scaled in the core)
+const vBonds = 'M149 105L157.66 110L157.66 120L149 125L140.34 120L140.34 110Z M157.66 110L167.17 106.91L173.05 115L167.17 123.09L157.66 120 M149 105V97 M173.05 115H181 M140.34 120L133.4 124';
+const vAtoms = [[149,97,1,2.6],[149,105,0,2.1],[157.66,110,2,2.1],[167.17,106.91,1,2.1],[173.05,115,0,2.1],[181,115,2,2.6],[167.17,123.09,2,2.1],[157.66,120,0,2.1],[149,125,1,2.1],[140.34,120,0,2.1],[133.4,124,0,2.6],[140.34,110,1,2.1]]; // x, y, tone (0 copper, 1 gold, 2 charcoal), r
+// Mission: nine scattered data tiles snap into one 3×3 model (Unify), which feeds a decision card whose trend draws up (Clarify → Act).
+const mTiles = Array.from({ length: 9 }, (_, i) => {
+  const c = i % 3, r = Math.floor(i / 3);
+  const scatter = [[-40,-38],[6,-50],[30,-34],[-52,4],[-14,30],[18,12],[-34,52],[14,58],[34,46]][i];
+  return { x: 60 + c * 26, y: 64 + r * 26, sx: scatter[0], sy: scatter[1], tone: ['a','b','c','b','a','c','c','a','b'][i] };
+});
+// Approach (Dec 11, "the stack"): an isometric stack. Evidence (a filing, a trial, a patent) stands on the base plane,
+// one intelligence layer sits above it and the six apps stand on that layer. Evidence rises into the layer, the layer
+// charges and reaches out, the six apps rise on it; then one answer is traced from Clinovate back down through the
+// layer to the trial behind it. No words: the six app chips sit right below. 2:1 dimetric, viewBox 310x230.
+const iA = 100, iLY = 116, iBY = 170, iCX = 155;                              // plane half-width; layer and base centres
+const iso = (cy, u, v) => [iCX + (u - v) * iA / 2, cy + (u + v) * iA / 4];   // point (u,v in -1..1) on a plane → screen
+const f2 = (n) => +n.toFixed(2);
+const pts = (...ps) => ps.map(([x, y]) => `${f2(x)},${f2(y)}`).join(' ');
+const plane = (cy) => pts(iso(cy, -1, -1), iso(cy, 1, -1), iso(cy, 1, 1), iso(cy, -1, 1));
+const slab = (cy, d) => { const L = iso(cy, -1, 1), B = iso(cy, 1, 1), R = iso(cy, 1, -1);
+  return { l: pts(L, B, [B[0], B[1] + d], [L[0], L[1] + d]), r: pts(B, R, [R[0], R[1] + d], [B[0], B[1] + d]) }; };
+const gridD = (cy) => [-.75, -.5, -.25, 0, .25, .5, .75]
+  .flatMap((t) => [[iso(cy, t, -1), iso(cy, t, 1)], [iso(cy, -1, t), iso(cy, 1, t)]])
+  .map(([a, b]) => `M${f2(a[0])} ${f2(a[1])}L${f2(b[0])} ${f2(b[1])}`).join('');
+const hex = (r) => pts(...[0, 1, 2, 3, 4, 5].map((k) => iso(iLY, r * Math.cos(k * Math.PI / 3), r * Math.sin(k * Math.PI / 3))));
+const aStack = { base: plane(iBY), baseSlab: slab(iBY, 4), baseGrid: gridD(iBY), top: plane(iLY), slab: slab(iLY, 7), grid: gridD(iLY),
+  core: hex(.2), coreIn: hex(.1), sheen: pts(iso(iLY, -.1, -1.3), iso(iLY, .1, -1.3), iso(iLY, .1, 1.3), iso(iLY, -.1, 1.3)) };
+// six apps on a ring round the core (k = rise order; Clinovate at the back, so its trace falls in one line: stem, core, trial), drawn back to front
+const aPins = ['moleculens', 'bio360', 'aurion', 'heorvia', 'clinovate', 'nexigen'].map((id, k) => {
+  const [x, y] = iso(iLY, .72 * Math.cos(k * Math.PI / 3), .72 * Math.sin(k * Math.PI / 3));
+  return { id, k, x: f2(x), y: f2(y), hy: f2(y - 46) };
+}).sort((p, q) => p.y - q.y);
+// evidence cards (16x21, standing on the base plane); `up` is how far a spark rises from the card into the layer above
+const aDocs = [['filing', -.2, .9], ['trial', .68, .68], ['patent', .9, -.2]].map(([kind, u, v], i) => {
+  const [x, y] = iso(iBY, u, v), top = y - 21, under = iLY + iA / 2 - Math.abs(x - iCX) / 2 + 7;
+  return { kind, i, x: f2(x), y: f2(y), top: f2(top), up: f2(top - under) };
+});
+const aTrial = aDocs[1], aSel = aPins.find((p) => p.id === 'clinovate');
+const aTrace = `M${aSel.x} ${aSel.hy + 12}V${aSel.y}L${iCX} ${iLY}V${aTrial.top}`;
+---
+<section id="story" class="abh pg-screen" style="--dx:100%;--dy:0%">
+  <div class="mx-auto max-w-container px-5 sm:px-8 lg:px-6 xl:px-8 2xl:px-10">
+    <div class="ab3-card">
+      <div class="ab3-head">
+        <p class="mb-5 text-xs font-bold uppercase tracking-[0.16em] text-copper-cta">The Story Behind Aripa</p>
+        <h2 class="abh-h1">Built on Experience, <span class="abh-accent">Connected by Data Intelligence.</span></h2>
+        <h3 class="ab3-what">What is Aripa?</h3>
+        <div class="ab3-paras">
+          <p class="abh-p"><b>Aripa Connect</b> is founded by industry professionals with <b>decades of experience</b> in healthcare, pharmaceutical, and life sciences data intelligence.</p>
+          <span class="ab3-vline" aria-hidden="true"></span>
+          <p class="abh-p">Built on real-world industry challenges and global customer insights, our platform unifies <b>fragmented data</b> into <b>trusted, actionable intelligence.</b></p>
+        </div>
+      </div>
+
+      <div class="ab3-tabs" role="tablist" aria-label="Vision, mission and approach">
+        {panels.map((p, i) => (
+          <button type="button" role="tab" id={`ab3-t-${p.id}`} aria-controls={`ab3-p-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="ab3-tab" data-rt>
+            <span class="ab3-tic"><svg class="icon h-4 w-4" aria-hidden="true"><use href={`#${p.icon}`}/></svg></span>{p.label}<span class="ab3-tbar"><i></i></span>
+          </button>
+        ))}
+      </div>
+
+      <div class="ab3-body">
+        {panels.map((p, i) => (
+          <div class="ab3-panel" id={`ab3-p-${p.id}`} role="tabpanel" aria-labelledby={`ab3-t-${p.id}`} data-rp hidden={i !== 0}>
+            <div class="ab3-top">
+              <div class="ab3-txt">
+                <h3 class="ab3-h">{p.label}</h3>
+                <p class="ab3-sub">{p.sub}</p>
+                <p class="ab3-p">{p.text}</p>
+              </div>
+              <div class="ab3-art" aria-hidden="true">
+                <span class="ab3-br ab3-br-tl"></span><span class="ab3-br ab3-br-br"></span>
+                <svg viewBox="0 0 310 230" class="ab3-svg">
+                  {p.id === 'vision' && <>
+                    <defs>
+                      <pattern id="hv-grid" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r=".6" fill="#C79A72"/></pattern>
+                      <radialGradient id="hv-grid-fade"><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+                      <mask id="hv-grid-m"><rect width="310" height="230" fill="url(#hv-grid-fade)"/></mask>
+                      <linearGradient id="hv-prog" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9B872"/><stop offset=".5" stop-color="#D4943E"/><stop offset="1" stop-color="#A9552F"/></linearGradient>
+                      <radialGradient id="hv-core-f" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F6E4CF"/></radialGradient>
+                      <radialGradient id="hv-glow-f"><stop offset="0" stop-color="#E9B872" stop-opacity=".6"/><stop offset="1" stop-color="#E9B872" stop-opacity="0"/></radialGradient>
+                      <linearGradient id="hv-sweep-f" gradientUnits="userSpaceOnUse" x1="95" y1="65" x2="155" y2="37"><stop offset="0" stop-color="#E9B872" stop-opacity="0"/><stop offset="1" stop-color="#E9B872" stop-opacity=".3"/></linearGradient>
+                    </defs>
+                    <rect width="310" height="230" fill="url(#hv-grid)" mask="url(#hv-grid-m)" class="hv-grid"/>
+                    <g class="hv-frags">{vFrags.map((d) => d.f === 'dot'
+                      ? <circle cx={d.x} cy={d.y} r="2.2" class={`hv-frag hv-${d.c}`} style={`--n:${d.n};--tx:${d.tx}px;--ty:${d.ty}px`}/>
+                      : <rect x={d.x - (d.f === 'bar' ? 4 : 2.5)} y={d.y - (d.f === 'bar' ? 1.2 : 2.5)} width={d.f === 'bar' ? 8 : 5} height={d.f === 'bar' ? 2.4 : 5} rx="1.2" class={`hv-frag hv-${d.c}`} style={`--n:${d.n};--tx:${d.tx}px;--ty:${d.ty}px`}/>)}</g>
+                    <circle cx="155" cy="115" r="58" fill="url(#hv-glow-f)" class="hv-glow"/>
+                    <circle cx="155" cy="115" r="97" pathLength="1" transform="rotate(-90 155 115)" class="hv-rim"/>
+                    <circle cx="155" cy="115" r="91" class="hv-ticks"/>
+                    <circle cx="155" cy="115" r="58" class="hv-inner"/>
+                    <circle cx="155" cy="115" r="78" pathLength="1" transform="rotate(-90 155 115)" class="hv-track"/>
+                    <g class="hv-orb hv-sweep"><path d="M155 115L95.25 64.86A78 78 0 0 1 155 37Z" fill="url(#hv-sweep-f)"/></g>
+                    <circle cx="155" cy="115" r="78" pathLength="100" transform="rotate(-90 155 115)" class="hv-arc"/>
+                    <circle cx="155" cy="115" r="78" class="hv-flash"/>
+                    {vStages.map((a, i) => <g transform={`rotate(${a} 155 115)`} style={`--i:${i}`}>
+                      <line x1="155" y1="20" x2="155" y2="28" class="hv-tick"/>
+                      <line x1="155" y1="43" x2="155" y2="79" pathLength="1" class="hv-spoke"/>
+                      <circle cx="155" cy="43" r="2" class="hv-spark"/>
+                      <circle cx="155" cy="37" r="4.4" class="hv-node"/>
+                      <circle cx="155" cy="37" r="4.4" class="hv-node-lit"/>
+                      <circle cx="155" cy="37" r="4.4" class="hv-node-ring"/>
+                    </g>)}
+                    <g class="hv-orb hv-head"><circle cx="155" cy="37" r="11" fill="url(#hv-glow-f)"/><circle cx="155" cy="37" r="2.8" class="hv-head-dot"/></g>
+                    <circle cx="155" cy="115" r="40" class="hv-bezel"/>
+                    <circle cx="155" cy="115" r="34" fill="url(#hv-core-f)" class="hv-core"/>
+                    <g transform="translate(155 115) scale(1.05) translate(-157 -111)">
+                      <path d={vBonds} class="hv-mol-ghost"/>
+                      <path d={vBonds} pathLength="1" class="hv-mol-b"/>
+                      <circle cx="149" cy="115" r="5.2" class="hv-mol-ar"/>
+                      {vAtoms.map(([x, y, t, r], k) => <circle cx={x} cy={y} r={r} class={`hv-atom hv-t${t}`} style={`--k:${k}`}/>)}
+                    </g>
+                    <circle cx="155" cy="115" r="34" class="hv-wave"/>
+                    <g class="hv-seal"><circle cx="179" cy="139" r="7.5"/><path d="M175.6 139.2l2.3 2.3 4.4-4.6" pathLength="1"/></g>
+                  </>}
+                  {p.id === 'mission' && <>
+                    <rect x="52" y="56" width="88" height="88" rx="14" pathLength="1" class="hm-frame"/>
+                    {mTiles.map((t, k) => <rect x={t.x} y={t.y} width="20" height="20" rx="5" class={`hm-tile hm-${t.tone}`} style={`--i:${k};--sx:${t.sx}px;--sy:${t.sy}px`}/>)}
+                    <text x="96" y="162" class="hm-cap">One model</text>
+                    <path d="M144 100 H172" class="hm-link"/><path d="M168 96l5 4-5 4" class="hm-link hm-arrow"/>
+                    <circle cx="144" cy="100" r="2.6" class="hm-pulse"/>
+                    <rect x="178" y="34" width="128" height="132" rx="12" class="hm-card"/>
+                    <text x="190" y="53" class="hm-k">Decision</text>
+                    <line x1="190" y1="148" x2="294" y2="148" class="hm-axis"/>
+                    <path d="M190 136 L210 130 L230 120 L250 114 L270 94 L292 72 L292 148 L190 148 Z" class="hm-area"/>
+                    <polyline points="190,136 210,130 230,120 250,114 270,94 292,72" pathLength="1" class="hm-line"/>
+                    <circle cx="292" cy="72" r="4.5" class="hm-end"/>
+                    <g class="hm-tag"><rect x="236" y="62" width="44" height="18" rx="9"/><path d="M243 74.5l3.5-4 3.5 4M246.5 70.5v8"/><text x="254" y="74.8">ROI</text></g>
+                  </>}
+                  {p.id === 'approach' && <>
+                    <defs>
+                      <linearGradient id="ha-top-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF9"/><stop offset="1" stop-color="#F6E6D3"/></linearGradient>
+                      <linearGradient id="ha-sl-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9C79E"/><stop offset="1" stop-color="#D9A877"/></linearGradient>
+                      <linearGradient id="ha-sr-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D39A62"/><stop offset="1" stop-color="#B9733F"/></linearGradient>
+                      <radialGradient id="ha-charge-f" gradientUnits="userSpaceOnUse" cx="155" cy="116" r="100" gradientTransform="matrix(1 0 0 .5 0 58)"><stop offset="0" stop-color="#E9B872" stop-opacity=".75"/><stop offset=".55" stop-color="#E0A85A" stop-opacity=".28"/><stop offset="1" stop-color="#E0A85A" stop-opacity="0"/></radialGradient>
+                      <radialGradient id="ha-glow-f"><stop offset="0" stop-color="#F2CF8E" stop-opacity=".9"/><stop offset="1" stop-color="#F2CF8E" stop-opacity="0"/></radialGradient>
+                      <linearGradient id="ha-core-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E0A85A"/><stop offset="1" stop-color="#A9552F"/></linearGradient>
+                      <clipPath id="ha-clip"><polygon points={aStack.top}/></clipPath>
+                    </defs>
+                    <g class="ha-base">
+                      <polygon points={aStack.baseSlab.l} class="ha-bsl"/><polygon points={aStack.baseSlab.r} class="ha-bsr"/>
+                      <polygon points={aStack.base} class="ha-btop"/><path d={aStack.baseGrid} class="ha-bgrid"/>
+                    </g>
+                    {aDocs.map((d) => <line x1={d.x} y1={d.top} x2={d.x} y2={d.top - d.up} class="ha-conn" style={`--i:${d.i}`}/>)}
+                    {aDocs.map((d) => <g transform={`translate(${d.x - 8} ${d.top})`}><g class="ha-doc" style={`--i:${d.i}`}>
+                      <ellipse cx="8" cy="21" rx="11" ry="3.6" class="ha-shadow"/>
+                      <rect width="16" height="21" rx="2.5"/><path d="M4 5.5h8M4 9h8" class="ha-ln"/>
+                      {d.kind === 'filing' && <><path d="M4 12.5h5" class="ha-ln"/><circle cx="11" cy="16" r="2.6" class="ha-ac"/></>}
+                      {d.kind === 'trial' && <path d="M3 15h2.6l1.6-3.4 2.2 6 1.6-2.6H13" class="ha-ac"/>}
+                      {d.kind === 'patent' && <><circle cx="8" cy="14.2" r="2.8" class="ha-ac"/><path d="M6.6 16.7l-.9 2.8 2.3-1 2.3 1-.9-2.8" class="ha-ac"/></>}
+                    </g></g>)}
+                    {aDocs.map((d) => <circle cx={d.x} cy={d.top} r="2" class="ha-up" style={`--i:${d.i};--up:${-d.up}px`}/>)}
+                    <g class="ha-layer">
+                      <polygon points={aStack.slab.l} fill="url(#ha-sl-f)"/><polygon points={aStack.slab.r} fill="url(#ha-sr-f)"/>
+                      <polygon points={aStack.top} fill="url(#ha-top-f)" class="ha-top"/>
+                      <polygon points={aStack.top} fill="url(#ha-charge-f)" class="ha-charge"/>
+                      <path d={aStack.grid} class="ha-grid"/>
+                      <g clip-path="url(#ha-clip)"><polygon points={aStack.sheen} class="ha-sheen"/></g>
+                    </g>
+                    <g>{aPins.map((p) => <path d={`M${iCX} ${iLY}L${p.x} ${p.y}`} pathLength="1" class="ha-link" style={`--k:${p.k}`}/>)}</g>
+                    <ellipse cx={iCX} cy={iLY} rx="32" ry="16" fill="url(#ha-glow-f)" class="ha-glow"/>
+                    <g class="ha-core"><polygon points={aStack.core} class="ha-core-o"/><polygon points={aStack.coreIn} fill="url(#ha-core-f)"/></g>
+                    {aPins.map((p) => <g style={`--k:${p.k}`}>
+                      <ellipse cx={p.x} cy={p.y} rx="6" ry="3" class="ha-foot"/>
+                      <line x1={p.x} y1={p.y} x2={p.x} y2={p.hy + 12} pathLength="1" class="ha-stem"/>
+                      <g class="ha-head"><circle cx={p.x} cy={p.hy} r="12"/><use href={`#logo-${p.id}`} x={p.x - 8} y={p.hy - 8} width="16" height="16"/></g>
+                    </g>)}
+                    <circle cx={aSel.x} cy={aSel.hy} r="12" class="ha-sel"/>
+                    <circle cx={aSel.x} cy={aSel.hy} r="12" class="ha-ping"/>
+                    <path d={aTrace} pathLength="1" class="ha-trace-glow"/>
+                    <path d={aTrace} pathLength="1" class="ha-trace"/>
+                    <rect x={aTrial.x - 10} y={aTrial.top - 2} width="20" height="25" rx="4" class="ha-hl"/>
+                    <g class="ha-ok"><circle cx={aTrial.x + 9} cy={aTrial.top + 1} r="5.5"/><path d={`M${aTrial.x + 6.4} ${aTrial.top + 1.2}l1.8 1.8 3.3-3.5`} pathLength="1"/></g>
+                  </>}
+                </svg>
+              </div>
+            </div>
+            <ul class="ab3-pts">
+              {p.points.map((pt) => (
+                <li class="ab3-pt"><span class="ab3-pt-ic"><svg class="icon h-4 w-4" aria-hidden="true"><use href={`#${pt.icon}`}/></svg></span><p><b>{pt.b}</b> {pt.t}</p></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <div class="ab3-apps">
+        <h3 class="ab3-foot-l">Six Aripa products</h3>
+        <ul>
+          {platforms.map((p) => { const here = p.href === '/'; return (
+            <li><a href={here ? '/#top' : p.href} class:list={['ab3-app', here && 'is-here']} aria-current={here ? 'page' : undefined} target={here ? undefined : '_blank'} rel={here ? undefined : 'noopener'}>
+              <svg aria-hidden="true"><use href={`#logo-${p.id}`}/></svg><b>{p.name}</b><span>{p.tagline}</span>
+            </a></li>
+          ); })}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>import '../../scripts/about-card.js';</script>
